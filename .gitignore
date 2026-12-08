@@ -13,3 +13,6 @@ Thumbs.db
 .vscode/settings.json
 .env.local
 node_modules
+
+.env.local
+node_modules
