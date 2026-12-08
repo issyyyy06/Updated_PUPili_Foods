@@ -1782,7 +1782,7 @@
         <div id="pupili-pem-mount"></div>
         <div class="form-actions" style="margin-top:16px;">
           <button type="button" class="btn btn-secondary" id="pupili-pem-cancel">Cancel</button>
-          <button type="button" class="btn btn-primary" id="pupili-pem-save"><i data-lucide="save"></i> Save Pictures to Supabase</button>
+          <button type="button" class="btn btn-primary" id="pupili-pem-save"><i data-lucide="save"></i> Save Pictures</button>
         </div>
       </section>
     `;
