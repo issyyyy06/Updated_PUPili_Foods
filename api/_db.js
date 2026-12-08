@@ -173,11 +173,15 @@ async function ensureSchema() {
     UPDATE users SET staff_type = 'MODERATOR' WHERE role = 'STAFF' AND staff_type IS NULL;
     UPDATE users SET staff_type = NULL WHERE role IN ('USER', 'ADMIN') AND staff_type IS NOT NULL;
 
-    ALTER TABLE stalls ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();
+    ALTER TABLE stalls
+      ADD COLUMN IF NOT EXISTS image_url TEXT NOT NULL DEFAULT '',
+      ADD COLUMN IF NOT EXISTS images_json TEXT NOT NULL DEFAULT '[]',
+      ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();
 
     ALTER TABLE foods
       ADD COLUMN IF NOT EXISTS is_available SMALLINT NOT NULL DEFAULT 1,
       ADD COLUMN IF NOT EXISTS image_url TEXT NOT NULL DEFAULT '',
+      ADD COLUMN IF NOT EXISTS images_json TEXT NOT NULL DEFAULT '[]',
       ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();
 
     CREATE TABLE IF NOT EXISTS suggestions (
@@ -291,6 +295,45 @@ async function ensureSchema() {
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)
          ON CONFLICT (name, location) DO NOTHING`,
         s
+      );
+    }
+  }
+
+  // Seed initial 16 campus dishes if not yet seeded
+  const seedFoodsCheck = await db.query("SELECT 1 FROM audit_logs WHERE action = 'SEED_FOODS' LIMIT 1");
+  const foodCountRes = await db.query('SELECT COUNT(*)::int AS cnt FROM foods');
+  if (seedFoodsCheck.rows.length === 0 || foodCountRes.rows[0].cnt === 0) {
+    const seedFoods = [
+      ['fd01', 1, 'Sizzling Pork Sisig Rice', 'Rice Meals', 65, 4.8, 1, 1, 'Sizzling chopped pork sisig topped with calamansi, chili, and egg over steamed white rice.'],
+      ['fd08', 1, 'Lagoon Isaw Skewers (6pcs)', 'Snacks', 30, 4.5, 1, 1, 'Char-grilled chicken & pork skewers basted in sweet-savory glaze with spiced vinegar.'],
+      ['fd11', 1, 'Crispy Tofu Sisig Bowl', 'Rice Meals', 55, 4.6, 0, 1, 'Golden crispy tofu cubes tossed in creamy pepper sisig dressing served over hot rice.'],
+      ['fd02', 2, 'Honey Garlic Glazed Wings', 'Fast Food', 120, 4.9, 1, 1, '4-piece double-fried chicken wings glazed in honey garlic butter sauce with steamed rice.'],
+      ['fd12', 2, 'Yangnyeom Spicy Wings', 'Fast Food', 125, 4.7, 1, 1, 'Korean-style sweet and spicy gochujang glazed chicken wings topped with toasted sesame.'],
+      ['fd05', 3, 'Okinawa Brown Sugar Milk Tea', 'Drinks', 55, 4.4, 1, 1, 'Roasted brown-sugar milk tea with warm chewy tapioca pearls and cream cheese foam.'],
+      ['fd13', 3, 'Lychee Green Tea Cooler', 'Drinks', 50, 4.5, 0, 1, 'Jasmine green tea infused with sweet lychee syrup and coconut jelly.'],
+      ['fd07', 4, 'Special Ube Halo-Halo', 'Desserts', 45, 4.6, 1, 1, 'Shaved ice dessert loaded with house-made ube halaya, leche flan, saba, and nata.'],
+      ['fd14', 4, 'Creamy Mais Con Yelo', 'Desserts', 40, 4.5, 0, 1, 'Sweet whole kernel corn layered with crushed ice, evaporated milk, and cornflakes.'],
+      ['fd06', 5, 'Quarter Pound Cheese Burger', 'Fast Food', 85, 4.6, 1, 1, 'Flame-grilled beef patty with melted cheddar, crisp lettuce, tomato, and house burger sauce.'],
+      ['fd15', 5, 'Cheesy Bacon Fries Overload', 'Snacks', 65, 4.4, 0, 1, 'Crispy crinkle-cut fries drizzled with warm cheddar cheese sauce and smoky bacon bits.'],
+      ['fd04', 6, 'Iced Caramel Macchiato', 'Drinks', 45, 4.5, 1, 1, 'Smooth cold brew espresso layered with milk and rich buttery caramel drizzle.'],
+      ['fd10', 6, 'Iced Spanish Latte', 'Drinks', 40, 4.6, 0, 1, 'Bold espresso shaken with sweetened condensed milk and fresh milk over ice.'],
+      ['fd09', 7, 'Batangas Lomi Overload', 'Rice Meals', 60, 4.5, 0, 0, 'Thick egg noodles in rich savory broth topped with chicharon, kikiam, meatballs, and egg.'],
+      ['fd03', 8, 'Mango Graham Shake', 'Drinks', 50, 4.7, 1, 1, 'Fresh Carabao mango shake topped with crushed graham crackers, pearls, and caramel.'],
+      ['fd16', 8, 'Avocado Graham Shake', 'Drinks', 55, 4.6, 1, 1, 'Creamy blended avocado shake layered with sweet milk and crunchy graham streusel.']
+    ];
+    for (const f of seedFoods) {
+      await db.query(
+        `INSERT INTO foods (food_code, stall_id, name, category, price, rating, is_popular, is_available, image_url, images_json, description, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, '', '[]', $9, NOW())
+         ON CONFLICT (food_code) DO NOTHING`,
+        f
+      );
+    }
+    if (seedFoodsCheck.rows.length === 0) {
+      await db.query(
+        `INSERT INTO audit_logs (timestamp_iso, actor, action, record_id, details)
+         VALUES ($1, 'System', 'SEED_FOODS', 'ALL', 'Seeded default 16 campus dishes in PostgreSQL.')`,
+        [new Date().toISOString()]
       );
     }
   }
@@ -433,10 +476,45 @@ function userCanManageStall(userRow, stallRow) {
   return String(stallRow.owner_id || '') === String(userRow.user_code || '');
 }
 
+function sanitizeImagesInput(rawImages, fallbackSingle) {
+  let list = [];
+  if (Array.isArray(rawImages)) {
+    list = rawImages;
+  } else if (typeof rawImages === 'string' && rawImages.trim()) {
+    try {
+      const parsed = JSON.parse(rawImages);
+      if (Array.isArray(parsed)) list = parsed;
+    } catch (e) {
+      list = [rawImages];
+    }
+  } else if (fallbackSingle && typeof fallbackSingle === 'string' && fallbackSingle.trim()) {
+    list = [fallbackSingle];
+  }
+
+  const cleaned = [];
+  for (const item of list) {
+    if (typeof item !== 'string') continue;
+    const val = item.trim();
+    if (!val) continue;
+    const isHttp = /^https?:\/\//i.test(val);
+    const isSafeDataImg = /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(val);
+    if (!isHttp && !isSafeDataImg) {
+      return { ok: false, reason: 'Only valid image files (PNG, JPG, WebP, GIF) or http(s) image URLs are allowed.' };
+    }
+    if (!cleaned.includes(val)) cleaned.push(val);
+  }
+
+  if (cleaned.length > 10) {
+    return { ok: false, reason: 'You can upload up to 10 pictures maximum.' };
+  }
+  return { ok: true, images: cleaned, cover: cleaned[0] || '' };
+}
+
 module.exports = {
   ensureSchema,
   normalizeStaffType,
   userCanManageStall,
+  sanitizeImagesInput,
   writeAudit,
   setSessionUserCookie,
   clearSessionUserCookie,

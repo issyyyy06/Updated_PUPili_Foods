@@ -7,6 +7,93 @@
   'use strict';
   const P = window.PUPILI;
   let pendingImportPayload = null;
+  let adminPicsTab = 'stall';
+
+  function renderAdminPictureManager() {
+    const tbody = document.getElementById('admin-pics-tbody');
+    const badge = document.getElementById('admin-pics-badge');
+    if (!tbody || !P.isAdmin()) return;
+
+    const query = (document.getElementById('admin-pics-search')?.value || '').trim().toLowerCase();
+    document.querySelectorAll('#admin-pics-tabs [data-pics-tab]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.picsTab === adminPicsTab);
+    });
+
+    if (adminPicsTab === 'stall') {
+      const stalls = P.state.records.filter(s => {
+        if (!query) return true;
+        return `${s.name} ${s.category} ${s.location}`.toLowerCase().includes(query);
+      });
+      if (badge) badge.textContent = `${P.state.records.length} Stalls`;
+      if (!stalls.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px;">No stalls match your search.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = stalls.map(s => {
+        const imgs = P.getStallImages(s);
+        const thumb = imgs[0] || P.PLACEHOLDER_IMG(`stall-${s.id}-${s.name}`, 120, 90);
+        return `
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <img src="${esc(thumb)}" alt="${esc(s.name)}" class="admin-pic-thumb" />
+                <div>
+                  <strong>${esc(s.name)}</strong>
+                  <div style="font-size:0.76rem;color:var(--text-muted);">Stall #${esc(s.id)} · ${esc(s.status)}</div>
+                </div>
+              </div>
+            </td>
+            <td>${esc(s.category)}</td>
+            <td>${esc(s.location)}</td>
+            <td><span class="status-tag ${imgs.length ? 'approved' : 'pending'}">${imgs.length} / 10 photos</span></td>
+            <td>
+              <button type="button" class="btn btn-primary btn-small" data-admin-edit-pic-type="stall" data-admin-edit-pic-id="${esc(s.id)}">
+                <i data-lucide="images"></i> Edit / Upload Photos
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    } else {
+      const foods = P.getFoods().filter(f => {
+        const stall = P.state.records.find(s => Number(s.id) === Number(f.stallId));
+        if (!query) return true;
+        return `${f.name} ${f.category} ${stall ? stall.name : ''}`.toLowerCase().includes(query);
+      });
+      if (badge) badge.textContent = `${P.getFoods().length} Foods`;
+      if (!foods.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px;">No food items match your search.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = foods.map(f => {
+        const stall = P.state.records.find(s => Number(s.id) === Number(f.stallId));
+        const imgs = P.getFoodImages(f);
+        const thumb = imgs[0] || P.PLACEHOLDER_IMG(f.name, 120, 90);
+        return `
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <img src="${esc(thumb)}" alt="${esc(f.name)}" class="admin-pic-thumb" />
+                <div>
+                  <strong>${esc(f.name)}</strong>
+                  <div style="font-size:0.76rem;color:var(--text-muted);">₱${Number(f.price)} · ${f.available !== false ? 'Available' : 'Sold Out'}</div>
+                </div>
+              </div>
+            </td>
+            <td>${esc(f.category)}</td>
+            <td>${esc(stall ? stall.name : `Stall #${f.stallId}`)}</td>
+            <td><span class="status-tag ${imgs.length ? 'approved' : 'pending'}">${imgs.length} / 10 photos</span></td>
+            <td>
+              <button type="button" class="btn btn-primary btn-small" data-admin-edit-pic-type="food" data-admin-edit-pic-id="${esc(f.id)}">
+                <i data-lucide="images"></i> Edit / Upload Photos
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+    P.refreshIcons();
+  }
 
   function esc(str) {
     if (P && typeof P.escapeHTML === 'function') return P.escapeHTML(str);
@@ -288,6 +375,7 @@
     document.getElementById('admin-Verification-suite').hidden = !isAdm;
     if (isAdm) {
       renderAdminMetricsAndAudit();
+      renderAdminPictureManager();
     }
   }
 
@@ -295,8 +383,28 @@
     P.initShell();
     syncAdminGate();
     window.addEventListener('pupili:rolechange', syncAdminGate);
+    window.addEventListener('pupili:foods-updated', () => {
+      if (P.isAdmin()) renderAdminPictureManager();
+    });
     window.addEventListener('pupili:suggestions-updated', () => {
       if (P.isAdmin()) renderModerationQueue();
+    });
+
+    document.getElementById('admin-pics-tabs')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pics-tab]');
+      if (!btn) return;
+      adminPicsTab = btn.dataset.picsTab;
+      renderAdminPictureManager();
+    });
+    document.getElementById('admin-pics-search')?.addEventListener('input', renderAdminPictureManager);
+    document.getElementById('admin-pics-tbody')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-admin-edit-pic-type]');
+      if (!btn) return;
+      P.openPictureEditorModal({
+        type: btn.dataset.adminEditPicType,
+        id: btn.dataset.adminEditPicId,
+        onSaved: renderAdminPictureManager
+      });
     });
 
     // Moderation Queue Click Delegation

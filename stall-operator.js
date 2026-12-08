@@ -7,6 +7,8 @@
   'use strict';
   const P = window.PUPILI;
   let activeStallId = null;
+  let opStallPhotoMgr = null;
+  let opDishPhotoMgr = null;
 
   function esc(str) {
     return P.escapeHTML(str);
@@ -39,7 +41,7 @@
     if (!owned.length) {
       document.getElementById('op-subtitle').textContent = 'No campus stall is currently assigned to your account. Please ask an Administrator to assign your stall.';
       document.getElementById('op-kpi-grid').innerHTML = '';
-      document.getElementById('op-menu-tbody').innerHTML = `<tr><td colspan="5" style="text-align:center;padding:20px;">No stall assigned yet.</td></tr>`;
+      document.getElementById('op-menu-tbody').innerHTML = `<tr><td colspan="6" style="text-align:center;padding:20px;">No stall assigned yet.</td></tr>`;
       return;
     }
 
@@ -97,20 +99,36 @@
     document.getElementById('op-walk').value = Number(stall.walkingMins || 3);
     document.getElementById('op-landmark').value = stall.landmarkDirections || '';
     document.getElementById('op-desc').value = stall.description || '';
+    if (opStallPhotoMgr) {
+      opStallPhotoMgr.setImages(P.getStallImages(stall));
+    }
 
     // Render Menu Table
     const tbody = document.getElementById('op-menu-tbody');
     if (!dishes.length) {
-      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px;">No dishes listed yet. Click "Add Menu Item" to publish your first dish.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">No dishes listed yet. Click "Add Menu Item" to publish your first dish.</td></tr>`;
     } else {
-      tbody.innerHTML = dishes.map(d => `
+      tbody.innerHTML = dishes.map(d => {
+        const imgs = P.getFoodImages(d);
+        const thumb = imgs[0] || P.PLACEHOLDER_IMG(d.name, 120, 90);
+        return `
         <tr>
           <td>
-            <strong>${esc(d.name)}</strong>
-            <div style="font-size:0.78rem;color:var(--text-muted);">${esc(d.description || '')}</div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <img src="${esc(thumb)}" alt="${esc(d.name)}" class="admin-pic-thumb" />
+              <div>
+                <strong>${esc(d.name)}</strong>
+                <div style="font-size:0.78rem;color:var(--text-muted);white-space:normal;">${esc(d.description || '')}</div>
+              </div>
+            </div>
           </td>
           <td>${esc(d.category)}</td>
           <td><strong>₱${Number(d.price)}</strong></td>
+          <td>
+            <button type="button" class="btn btn-secondary btn-small" data-dish-photos="${esc(d.id)}">
+              <i data-lucide="images"></i> ${imgs.length}/10
+            </button>
+          </td>
           <td>
             <span class="status-tag ${d.available !== false ? 'approved' : 'rejected'}">
               ${d.available !== false ? 'Available' : 'Sold Out'}
@@ -126,7 +144,8 @@
             </div>
           </td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
     }
 
     // Render Student Reviews
@@ -150,6 +169,14 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     P.initShell();
+    opStallPhotoMgr = P.createPhotoManager(document.getElementById('op-stall-photos-wrap'), {
+      max: 10,
+      label: 'Stall Pictures'
+    });
+    opDishPhotoMgr = P.createPhotoManager(document.getElementById('op-dish-photos-wrap'), {
+      max: 10,
+      label: 'Dish / Food Pictures'
+    });
     renderOperatorDashboard();
 
     window.addEventListener('pupili:rolechange', renderOperatorDashboard);
@@ -174,6 +201,7 @@
       const stall = P.state.records.find(r => Number(r.id) === activeStallId);
       if (!stall) return;
 
+      const stallImgs = opStallPhotoMgr ? opStallPhotoMgr.getImages() : P.getStallImages(stall);
       const res = P.updateStall(stall.id, {
         name: document.getElementById('op-name').value.trim(),
         category: document.getElementById('op-category').value,
@@ -186,7 +214,9 @@
         landmarkDirections: document.getElementById('op-landmark').value.trim(),
         description: document.getElementById('op-desc').value.trim(),
         status: stall.status,
-        reasonForSuspension: stall.reasonForSuspension || ''
+        reasonForSuspension: stall.reasonForSuspension || '',
+        images: stallImgs,
+        acceptedTerms: true
       });
 
       if (!res.ok) {
@@ -195,7 +225,7 @@
         return;
       }
       renderOperatorDashboard();
-      P.showToast('Stall profile & hours updated!', 'check-circle');
+      P.showToast('Stall profile, hours & pictures saved!', 'check-circle');
     });
 
     // Open/Close Dish Form
@@ -204,6 +234,7 @@
       dishForm.reset();
       document.getElementById('op-dish-code').value = '';
       document.getElementById('op-dish-form-title').textContent = 'Add New Dish';
+      if (opDishPhotoMgr) opDishPhotoMgr.setImages([]);
       dishForm.hidden = false;
     });
     document.getElementById('btn-cancel-dish-form')?.addEventListener('click', () => {
@@ -214,6 +245,7 @@
     dishForm?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const code = document.getElementById('op-dish-code').value.trim();
+      const dishImgs = opDishPhotoMgr ? opDishPhotoMgr.getImages() : [];
       const payload = {
         action: code ? 'update' : 'create',
         id: code,
@@ -223,6 +255,8 @@
         price: Number(document.getElementById('op-dish-price').value),
         available: document.getElementById('op-dish-avail').value === '1',
         description: document.getElementById('op-dish-desc').value.trim(),
+        images: dishImgs,
+        image: dishImgs[0] || '',
         userId: P.state.preferences.userId,
         userEmail: P.state.preferences.email
       };
@@ -273,6 +307,16 @@
         return;
       }
 
+      const photosBtn = e.target.closest('[data-dish-photos]');
+      if (photosBtn) {
+        P.openPictureEditorModal({
+          type: 'food',
+          id: photosBtn.dataset.dishPhotos,
+          onSaved: renderOperatorDashboard
+        });
+        return;
+      }
+
       const editBtn = e.target.closest('[data-dish-edit]');
       if (editBtn) {
         const dish = P.getFoods().find(f => String(f.id) === String(editBtn.dataset.dishEdit));
@@ -284,6 +328,7 @@
         document.getElementById('op-dish-price').value = Number(dish.price);
         document.getElementById('op-dish-avail').value = dish.available !== false ? '1' : '0';
         document.getElementById('op-dish-desc').value = dish.description || '';
+        if (opDishPhotoMgr) opDishPhotoMgr.setImages(P.getFoodImages(dish));
         dishForm.hidden = false;
         dishForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         return;

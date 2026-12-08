@@ -9,6 +9,7 @@
   let searchDebounce;
   let leafletMap = null;
   let leafletMarkers = [];
+  let stallPhotoMgr = null;
 
   const explorerState = {
     query: '',
@@ -96,10 +97,15 @@
     const nextStatuses = P.transitions[record.status] || [];
     const fav = P.isFavStall(record.id);
     const ratingInfo = P.getStallRatingSummary(record.id);
+    const imgs = P.getStallImages(record);
+    const canEditPics = P.canManagePictures('stall', record.id);
 
     let actionsHTML = '';
     if (canEdit) {
       actionsHTML += `<button type="button" class="btn btn-secondary btn-small" data-action="edit" data-id="${record.id}"><i data-lucide="pencil"></i> Edit</button>`;
+    }
+    if (canEditPics) {
+      actionsHTML += `<button type="button" class="btn btn-secondary btn-small" data-action="photos" data-id="${record.id}"><i data-lucide="images"></i> Photos (${imgs.length}/10)</button>`;
     }
     if (canStatus && nextStatuses.length) {
       actionsHTML += `
@@ -121,24 +127,24 @@
       `<li>${esc(new Date(h.timestamp).toLocaleString())} &mdash; ${h.from ? esc(h.from) + ' &rarr; ' : ''}${esc(h.to)} (${esc(h.action)})</li>`
     ).join('');
 
-    const imgUrl = P.PLACEHOLDER_IMG(`stall-${record.id}-${record.name}`);
-    const commImg1 = P.PLACEHOLDER_IMG(`stall-${record.id}-comm-1`, 400, 260);
-    const commImg2 = P.PLACEHOLDER_IMG(`stall-${record.id}-comm-2`, 400, 260);
+    const imgUrl = imgs[0] || P.PLACEHOLDER_IMG(`stall-${record.id}-${record.name}`);
+    const commImg1 = imgs[1] || imgs[0] || P.PLACEHOLDER_IMG(`stall-${record.id}-comm-1`, 400, 260);
+    const commImg2 = imgs[2] || imgs[0] || P.PLACEHOLDER_IMG(`stall-${record.id}-comm-2`, 400, 260);
 
     row.innerHTML = `
-      <div class="record-media">
+      <div class="record-media" data-open-stall="${record.id}" style="cursor:pointer;">
         <div class="media-3d-stage">
           <div class="media-3d-stack">
             <div class="photo-layer photo-main">
-              <img src="${imgUrl}" alt="${esc(record.name)}" loading="lazy" />
+              <img src="${esc(imgUrl)}" alt="${esc(record.name)}" loading="lazy" />
             </div>
             <div class="photo-layer photo-sub sub-1">
-              <img src="${commImg1}" alt="${esc(record.name)} community photo 1" loading="lazy" />
-              <span class="photo-sub-tag">Community</span>
+              <img src="${esc(commImg1)}" alt="${esc(record.name)} community photo 1" loading="lazy" />
+              <span class="photo-sub-tag">${imgs.length > 1 ? `Photo 2/${imgs.length}` : 'Community'}</span>
             </div>
             <div class="photo-layer photo-sub sub-2">
-              <img src="${commImg2}" alt="${esc(record.name)} community photo 2" loading="lazy" />
-              <span class="photo-sub-tag">Feedback</span>
+              <img src="${esc(commImg2)}" alt="${esc(record.name)} community photo 2" loading="lazy" />
+              <span class="photo-sub-tag">Stall</span>
             </div>
           </div>
 
@@ -154,7 +160,7 @@
         </div>
 
         <span class="status-badge status-${esc(record.status)}">${esc(record.status)}</span>
-        <span class="hint-3d-pill">3D Preview</span>
+        <span class="hint-3d-pill">${imgs.length ? `${imgs.length} Photo${imgs.length > 1 ? 's' : ''}` : '3D Preview'}</span>
         <button type="button" class="heart-btn ${fav ? 'active' : ''}" data-fav-id="${record.id}" aria-label="Favorite ${esc(record.name)}">
           <i data-lucide="heart"></i>
         </button>
@@ -323,6 +329,13 @@
     showErrors({});
   }
 
+  function canCurrentUserUploadStallPhotos(record) {
+    if (!P) return false;
+    if (record) return P.canManagePictures('stall', record.id);
+    const prefs = P.state.preferences || {};
+    return prefs.role === 'ADMIN' || (prefs.role === 'STAFF' && prefs.staffType === 'STALL_OPERATOR');
+  }
+
   function resetForm() {
     const form = document.getElementById('stall-form');
     if (form) form.reset();
@@ -334,6 +347,9 @@
     if (submitBtn) submitBtn.innerHTML = `<i data-lucide="check"></i> Save Stall`;
     const reasonField = document.getElementById('field-reasonForSuspension');
     if (reasonField) reasonField.classList.remove('active');
+    const photoField = document.getElementById('field-stall-photos');
+    if (photoField) photoField.hidden = !canCurrentUserUploadStallPhotos(null);
+    if (stallPhotoMgr) stallPhotoMgr.setImages([]);
     showErrors({});
   }
 
@@ -366,7 +382,11 @@
     if (reasonEl) reasonEl.value = record.reasonForSuspension || '';
     const termsEl = document.getElementById('acceptedTerms');
     if (termsEl) termsEl.checked = true;
-    
+
+    const photoField = document.getElementById('field-stall-photos');
+    if (photoField) photoField.hidden = !canCurrentUserUploadStallPhotos(record);
+    if (stallPhotoMgr) stallPhotoMgr.setImages(P.getStallImages(record));
+
     const reasonField = document.getElementById('field-reasonForSuspension');
     if (reasonField) reasonField.classList.toggle('active', record.status === 'SUSPENDED');
     const submitBtn = document.getElementById('submit-btn');
@@ -382,6 +402,12 @@
     P = window.PUPILI;
     P.initShell();
     initLeafletMap();
+
+    const photoMount = document.getElementById('field-stall-photos');
+    if (photoMount && typeof P.createPhotoManager === 'function') {
+      stallPhotoMgr = P.createPhotoManager(photoMount, { max: 10, label: 'Stall Pictures' });
+      photoMount.hidden = !canCurrentUserUploadStallPhotos(null);
+    }
 
     // Check location query param (?location=...) or maxPrice (?maxPrice=...)
     const params = new URLSearchParams(window.location.search);
@@ -442,6 +468,7 @@
       stallForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const editingId = document.getElementById('editing-id').value;
+        const photoField = document.getElementById('field-stall-photos');
         const data = {
           name: document.getElementById('name').value,
           category: document.getElementById('category').value,
@@ -454,7 +481,8 @@
           status: document.getElementById('status').value,
           description: document.getElementById('description').value,
           reasonForSuspension: document.getElementById('reasonForSuspension').value,
-          acceptedTerms: document.getElementById('acceptedTerms').checked
+          acceptedTerms: document.getElementById('acceptedTerms').checked,
+          images: (stallPhotoMgr && photoField && !photoField.hidden) ? stallPhotoMgr.getImages() : undefined
         };
 
         const res = editingId ? P.updateStall(Number(editingId), data) : P.createStall(data);
@@ -483,6 +511,7 @@
       recordList.addEventListener('click', (e) => {
         const favBtn = e.target.closest('button[data-fav-id]');
         if (favBtn) {
+          e.stopPropagation();
           const active = P.toggleFavStall(favBtn.dataset.favId);
           favBtn.classList.toggle('active', active);
           return;
@@ -496,6 +525,8 @@
 
         if (btn.dataset.action === 'edit') {
           fillFormForEdit(record);
+        } else if (btn.dataset.action === 'photos') {
+          P.openPictureEditorModal({ type: 'stall', id, onSaved: renderAll });
         } else if (btn.dataset.action === 'status') {
           const select = document.querySelector(`select[data-status-select="${id}"]`);
           const to = select ? select.value : 'ACTIVE';

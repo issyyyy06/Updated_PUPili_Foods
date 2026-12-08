@@ -222,6 +222,44 @@
   </div>
 </section>
 
+      <!-- ===================== STALL & FOOD PICTURE MANAGER (UP TO 10 PHOTOS) ===================== -->
+      <section class="panel" aria-labelledby="admin-pics-heading">
+        <div class="explorer-top-row">
+          <div>
+            <h2 id="admin-pics-heading">Stall &amp; Food Picture Manager <span class="badge-soft" id="admin-pics-badge">Up to 10 Photos</span></h2>
+            <p class="panel-sub" style="margin-bottom:8px;">Add, upload, reorder, or edit up to <strong>10 pictures</strong> for any existing stall or menu dish. Changes save directly to Supabase SQL.</p>
+          </div>
+          <a href="stall-operator.html" class="btn btn-secondary btn-small"><i data-lucide="chef-hat"></i> Open Stall &amp; Menu Editor</a>
+        </div>
+
+        <div class="category-chips" id="admin-pics-tabs" style="margin-bottom:12px;">
+          <button type="button" class="chip active" data-pics-tab="stall">Existing Stalls</button>
+          <button type="button" class="chip" data-pics-tab="food">Existing Foods / Dishes</button>
+        </div>
+
+        <div class="explorer-controls" style="margin-bottom:12px;">
+          <div class="field search-field-span">
+            <label for="admin-pics-search">Search Stall or Dish</label>
+            <input type="search" id="admin-pics-search" placeholder="Filter by name, category, or campus zone..." />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Preview &amp; Name</th>
+                <th>Category</th>
+                <th>Zone / Parent Stall</th>
+                <th>Photos (Max 10)</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="admin-pics-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
       <!-- ===================== COMMUNITY SUGGESTIONS MODERATION QUEUE ===================== -->
       <section class="panel" aria-labelledby="moderation-heading">
         <div class="explorer-top-row">

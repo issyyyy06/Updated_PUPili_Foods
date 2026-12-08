@@ -783,22 +783,22 @@
   }
 
   const FOODS = [
-    { id: 'fd01', stallId: 1, name: 'Sizzling Pork Sisig Rice', category: 'Rice Meals', price: 65, rating: 4.8, available: true, popular: true, recent: false, image: PLACEHOLDER_IMG('sisig-rice'), description: 'Sizzling chopped pork sisig topped with calamansi, chili, and egg over steamed white rice.' },
-    { id: 'fd08', stallId: 1, name: 'Lagoon Isaw Skewers (6pcs)', category: 'Snacks', price: 30, rating: 4.5, available: true, popular: true, recent: false, image: PLACEHOLDER_IMG('isaw'), description: 'Char-grilled chicken & pork skewers basted in sweet-savory glaze with spiced vinegar.' },
-    { id: 'fd11', stallId: 1, name: 'Crispy Tofu Sisig Bowl', category: 'Rice Meals', price: 55, rating: 4.6, available: true, popular: false, recent: true, image: PLACEHOLDER_IMG('tofu-sisig'), description: 'Golden crispy tofu cubes tossed in creamy pepper sisig dressing served over hot rice.' },
-    { id: 'fd02', stallId: 2, name: 'Honey Garlic Glazed Wings', category: 'Fast Food', price: 120, rating: 4.9, available: true, popular: true, recent: true, image: PLACEHOLDER_IMG('garlic-wings'), description: '4-piece double-fried chicken wings glazed in honey garlic butter sauce with steamed rice.' },
-    { id: 'fd12', stallId: 2, name: 'Yangnyeom Spicy Wings', category: 'Fast Food', price: 125, rating: 4.7, available: true, popular: true, recent: true, image: PLACEHOLDER_IMG('spicy-wings'), description: 'Korean-style sweet and spicy gochujang glazed chicken wings topped with toasted sesame.' },
-    { id: 'fd05', stallId: 3, name: 'Okinawa Brown Sugar Milk Tea', category: 'Drinks', price: 55, rating: 4.4, available: true, popular: true, recent: true, image: PLACEHOLDER_IMG('milk-tea'), description: 'Roasted brown-sugar milk tea with warm chewy tapioca pearls and cream cheese foam.' },
-    { id: 'fd13', stallId: 3, name: 'Lychee Green Tea Cooler', category: 'Drinks', price: 50, rating: 4.5, available: true, popular: false, recent: true, image: PLACEHOLDER_IMG('lychee-tea'), description: 'Jasmine green tea infused with sweet lychee syrup and coconut jelly.' },
-    { id: 'fd07', stallId: 4, name: 'Special Ube Halo-Halo', category: 'Desserts', price: 45, rating: 4.6, available: true, popular: true, recent: true, image: PLACEHOLDER_IMG('halo-halo'), description: 'Shaved ice dessert loaded with house-made ube halaya, leche flan, saba, and nata.' },
-    { id: 'fd14', stallId: 4, name: 'Creamy Mais Con Yelo', category: 'Desserts', price: 40, rating: 4.5, available: true, popular: false, recent: false, image: PLACEHOLDER_IMG('mais-con-yelo'), description: 'Sweet whole kernel corn layered with crushed ice, evaporated milk, and cornflakes.' },
-    { id: 'fd06', stallId: 5, name: 'Quarter Pound Cheese Burger', category: 'Fast Food', price: 85, rating: 4.6, available: true, popular: true, recent: false, image: PLACEHOLDER_IMG('classic-burger'), description: 'Flame-grilled beef patty with melted cheddar, crisp lettuce, tomato, and house burger sauce.' },
-    { id: 'fd15', stallId: 5, name: 'Cheesy Bacon Fries Overload', category: 'Snacks', price: 65, rating: 4.4, available: true, popular: false, recent: true, image: PLACEHOLDER_IMG('cheese-fries'), description: 'Crispy crinkle-cut fries drizzled with warm cheddar cheese sauce and smoky bacon bits.' },
-    { id: 'fd04', stallId: 6, name: 'Iced Caramel Macchiato', category: 'Drinks', price: 45, rating: 4.5, available: true, popular: true, recent: true, image: PLACEHOLDER_IMG('iced-coffee'), description: 'Smooth cold brew espresso layered with milk and rich buttery caramel drizzle.' },
-    { id: 'fd10', stallId: 6, name: 'Iced Spanish Latte', category: 'Drinks', price: 40, rating: 4.6, available: true, popular: false, recent: true, image: PLACEHOLDER_IMG('brewed-coffee'), description: 'Bold espresso shaken with sweetened condensed milk and fresh milk over ice.' },
-    { id: 'fd09', stallId: 7, name: 'Batangas Lomi Overload', category: 'Rice Meals', price: 60, rating: 4.5, available: false, popular: false, recent: false, image: PLACEHOLDER_IMG('lomi-bowl'), description: 'Thick egg noodles in rich savory broth topped with chicharon, kikiam, meatballs, and egg.' },
-    { id: 'fd03', stallId: 8, name: 'Mango Graham Shake', category: 'Drinks', price: 50, rating: 4.7, available: true, popular: true, recent: false, image: PLACEHOLDER_IMG('mango-shake'), description: 'Fresh Carabao mango shake topped with crushed graham crackers, pearls, and caramel.' },
-    { id: 'fd16', stallId: 8, name: 'Avocado Graham Shake', category: 'Drinks', price: 55, rating: 4.6, available: true, popular: true, recent: true, image: PLACEHOLDER_IMG('avocado-shake'), description: 'Creamy blended avocado shake layered with sweet milk and crunchy graham streusel.' }
+    { id: 'fd01', stallId: 1, name: 'Sizzling Pork Sisig Rice', category: 'Rice Meals', price: 65, rating: 4.8, available: true, popular: true, recent: false, image: '', images: [], description: 'Sizzling chopped pork sisig topped with calamansi, chili, and egg over steamed white rice.' },
+    { id: 'fd08', stallId: 1, name: 'Lagoon Isaw Skewers (6pcs)', category: 'Snacks', price: 30, rating: 4.5, available: true, popular: true, recent: false, image: '', images: [], description: 'Char-grilled chicken & pork skewers basted in sweet-savory glaze with spiced vinegar.' },
+    { id: 'fd11', stallId: 1, name: 'Crispy Tofu Sisig Bowl', category: 'Rice Meals', price: 55, rating: 4.6, available: true, popular: false, recent: true, image: '', images: [], description: 'Golden crispy tofu cubes tossed in creamy pepper sisig dressing served over hot rice.' },
+    { id: 'fd02', stallId: 2, name: 'Honey Garlic Glazed Wings', category: 'Fast Food', price: 120, rating: 4.9, available: true, popular: true, recent: true, image: '', images: [], description: '4-piece double-fried chicken wings glazed in honey garlic butter sauce with steamed rice.' },
+    { id: 'fd12', stallId: 2, name: 'Yangnyeom Spicy Wings', category: 'Fast Food', price: 125, rating: 4.7, available: true, popular: true, recent: true, image: '', images: [], description: 'Korean-style sweet and spicy gochujang glazed chicken wings topped with toasted sesame.' },
+    { id: 'fd05', stallId: 3, name: 'Okinawa Brown Sugar Milk Tea', category: 'Drinks', price: 55, rating: 4.4, available: true, popular: true, recent: true, image: '', images: [], description: 'Roasted brown-sugar milk tea with warm chewy tapioca pearls and cream cheese foam.' },
+    { id: 'fd13', stallId: 3, name: 'Lychee Green Tea Cooler', category: 'Drinks', price: 50, rating: 4.5, available: true, popular: false, recent: true, image: '', images: [], description: 'Jasmine green tea infused with sweet lychee syrup and coconut jelly.' },
+    { id: 'fd07', stallId: 4, name: 'Special Ube Halo-Halo', category: 'Desserts', price: 45, rating: 4.6, available: true, popular: true, recent: true, image: '', images: [], description: 'Shaved ice dessert loaded with house-made ube halaya, leche flan, saba, and nata.' },
+    { id: 'fd14', stallId: 4, name: 'Creamy Mais Con Yelo', category: 'Desserts', price: 40, rating: 4.5, available: true, popular: false, recent: false, image: '', images: [], description: 'Sweet whole kernel corn layered with crushed ice, evaporated milk, and cornflakes.' },
+    { id: 'fd06', stallId: 5, name: 'Quarter Pound Cheese Burger', category: 'Fast Food', price: 85, rating: 4.6, available: true, popular: true, recent: false, image: '', images: [], description: 'Flame-grilled beef patty with melted cheddar, crisp lettuce, tomato, and house burger sauce.' },
+    { id: 'fd15', stallId: 5, name: 'Cheesy Bacon Fries Overload', category: 'Snacks', price: 65, rating: 4.4, available: true, popular: false, recent: true, image: '', images: [], description: 'Crispy crinkle-cut fries drizzled with warm cheddar cheese sauce and smoky bacon bits.' },
+    { id: 'fd04', stallId: 6, name: 'Iced Caramel Macchiato', category: 'Drinks', price: 45, rating: 4.5, available: true, popular: true, recent: true, image: '', images: [], description: 'Smooth cold brew espresso layered with milk and rich buttery caramel drizzle.' },
+    { id: 'fd10', stallId: 6, name: 'Iced Spanish Latte', category: 'Drinks', price: 40, rating: 4.6, available: true, popular: false, recent: true, image: '', images: [], description: 'Bold espresso shaken with sweetened condensed milk and fresh milk over ice.' },
+    { id: 'fd09', stallId: 7, name: 'Batangas Lomi Overload', category: 'Rice Meals', price: 60, rating: 4.5, available: false, popular: false, recent: false, image: '', images: [], description: 'Thick egg noodles in rich savory broth topped with chicharon, kikiam, meatballs, and egg.' },
+    { id: 'fd03', stallId: 8, name: 'Mango Graham Shake', category: 'Drinks', price: 50, rating: 4.7, available: true, popular: true, recent: false, image: '', images: [], description: 'Fresh Carabao mango shake topped with crushed graham crackers, pearls, and caramel.' },
+    { id: 'fd16', stallId: 8, name: 'Avocado Graham Shake', category: 'Drinks', price: 55, rating: 4.6, available: true, popular: true, recent: true, image: '', images: [], description: 'Creamy blended avocado shake layered with sweet milk and crunchy graham streusel.' }
   ];
 
   const SEED_FEEDBACK = [
@@ -1071,19 +1071,65 @@
     } catch (e) {}
   }
 
+  function normalizeImageList(rawImages, fallbackSingle) {
+    let arr = [];
+    if (Array.isArray(rawImages)) arr = rawImages;
+    else if (typeof rawImages === 'string' && rawImages.trim()) {
+      try {
+        const parsed = JSON.parse(rawImages);
+        if (Array.isArray(parsed)) arr = parsed;
+      } catch (e) {
+        arr = [rawImages];
+      }
+    } else if (fallbackSingle && typeof fallbackSingle === 'string' && fallbackSingle.trim()) {
+      arr = [fallbackSingle];
+    }
+    const out = [];
+    for (const item of arr) {
+      if (typeof item !== 'string') continue;
+      const v = item.trim();
+      if (!v || v.startsWith('data:image/svg+xml')) continue;
+      if (!/^https?:\/\//i.test(v) && !/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(v)) continue;
+      if (!out.includes(v)) out.push(v);
+      if (out.length >= 10) break;
+    }
+    return out;
+  }
+
+  function getStallImages(stall) {
+    if (!stall) return [];
+    return normalizeImageList(stall.images, stall.image);
+  }
+
+  function getFoodImages(food) {
+    if (!food) return [];
+    return normalizeImageList(food.images, food.image);
+  }
+
   function saveState() {
+    const payload = {
+      schemaVersion: SCHEMA_VERSION,
+      savedAt: nowISO(),
+      records: state.records,
+      preferences: state.preferences,
+      audit: state.audit
+    };
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        schemaVersion: SCHEMA_VERSION,
-        savedAt: nowISO(),
-        records: state.records,
-        preferences: state.preferences,
-        audit: state.audit
-      }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
       syncActiveUserDataToStorage();
       return true;
     } catch (e) {
-      return false;
+      try {
+        const slimRecords = state.records.map(r => {
+          const imgs = getStallImages(r).filter(u => !u.startsWith('data:'));
+          return Object.assign({}, r, { image: imgs[0] || '', images: imgs });
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.assign({}, payload, { records: slimRecords })));
+        syncActiveUserDataToStorage();
+        return true;
+      } catch (e2) {
+        return false;
+      }
     }
   }
 
@@ -1107,12 +1153,15 @@
     const defaultsMap = new Map(seedRecords().map(r => [r.id, r]));
     return records.map(r => {
       const def = defaultsMap.get(Number(r.id));
+      const imgs = normalizeImageList(r.images, r.image);
       return Object.assign({}, def || {}, r, {
         landmarkDirections: r.landmarkDirections || (def && def.landmarkDirections) || `Located within ${r.location}.`,
         walkingMins: Number(r.walkingMins ?? (def && def.walkingMins) ?? 3),
         isHiddenGem: Boolean(r.isHiddenGem ?? (def && def.isHiddenGem) ?? false),
         lat: Number(r.lat ?? (def && def.lat) ?? 14.5979),
-        lng: Number(r.lng ?? (def && def.lng) ?? 121.0108)
+        lng: Number(r.lng ?? (def && def.lng) ?? 121.0108),
+        images: imgs,
+        image: imgs[0] || ''
       });
     });
   }
@@ -1266,6 +1315,7 @@
     if (Object.keys(errors).length) return { ok: false, errors };
 
     const coords = defaultCoordsForLocation(data.location);
+    const imgs = normalizeImageList(data.images, data.image);
     const record = {
       id: nextRecordId(),
       name: data.name.trim(),
@@ -1283,6 +1333,8 @@
       status: data.status || 'PENDING',
       description: data.description.trim(),
       reasonForSuspension: (data.reasonForSuspension || '').trim(),
+      image: imgs[0] || '',
+      images: imgs,
       ownerId: opts.ownerId || state.preferences.userId,
       dateAdded: todayISO(),
       history: [{ timestamp: nowISO(), from: null, to: data.status || 'PENDING', action: 'Created' }]
@@ -1304,6 +1356,10 @@
     const errors = validateRecord(data, state.records, record.id);
     if (Object.keys(errors).length) return { ok: false, errors };
 
+    const nextImgs = (data.images !== undefined || data.image !== undefined)
+      ? normalizeImageList(data.images, data.image)
+      : getStallImages(record);
+
     Object.assign(record, {
       name: data.name.trim(),
       category: data.category,
@@ -1319,7 +1375,9 @@
       lng: data.lng !== undefined && data.lng !== '' ? Number(data.lng) : record.lng,
       status: data.status || record.status,
       description: data.description.trim(),
-      reasonForSuspension: (data.reasonForSuspension || '').trim()
+      reasonForSuspension: (data.reasonForSuspension || '').trim(),
+      images: nextImgs,
+      image: nextImgs[0] || ''
     });
 
     recordAudit('UPDATE', record.id, `Updated stall details for "${record.name}" (Status: ${record.status}, ₱${record.avgPrice}).`);
@@ -1367,20 +1425,405 @@
     session: 'pupili_session'
   };
 
-  function lsGet(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } }
-  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  let liveFoodsCache = null;
+
+  function lsGet(k, fb) {
+    if (k === LS_KEYS.customFoods && Array.isArray(liveFoodsCache)) return liveFoodsCache;
+    try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; }
+  }
+  function lsSet(k, v) {
+    if (k === LS_KEYS.customFoods && Array.isArray(v)) liveFoodsCache = v;
+    try {
+      localStorage.setItem(k, JSON.stringify(v));
+    } catch (e) {
+      if (k === LS_KEYS.customFoods && Array.isArray(v)) {
+        try {
+          const slim = v.map(f => {
+            const imgs = getFoodImages(f).filter(u => !u.startsWith('data:'));
+            return Object.assign({}, f, { image: imgs[0] || '', images: imgs });
+          });
+          localStorage.setItem(k, JSON.stringify(slim));
+        } catch (e2) {}
+      }
+    }
+  }
   const _origLsSet = lsSet;
 
   function getFoods() {
     const custom = lsGet(LS_KEYS.customFoods, []);
     const customList = Array.isArray(custom) ? custom.filter(cf => cf && cf.id) : [];
     const customIds = new Set(customList.map(cf => String(cf.id)));
-    // Live (server-hydrated) dishes win, so edits and Sold Out toggles override static defaults.
-    const live = customList.map(cf => Object.assign({ available: cf.available !== false }, cf));
+    const live = customList.map(cf => {
+      const imgs = getFoodImages(cf);
+      return Object.assign({ available: cf.available !== false }, cf, { images: imgs, image: imgs[0] || '' });
+    });
     const statics = FOODS
       .filter(f => !customIds.has(String(f.id)))
       .map(f => Object.assign({ available: f.available !== false }, f));
     return live.concat(statics);
+  }
+
+  function canManagePictures(type, targetId) {
+    const prefs = state.preferences || {};
+    const role = String(prefs.role || '').toUpperCase();
+    if (role === 'ADMIN') return true;
+    if (role === 'STAFF' && prefs.staffType === 'STALL_OPERATOR') {
+      let stall = null;
+      if (type === 'food') {
+        const food = getFoods().find(f => String(f.id) === String(targetId));
+        if (food) stall = state.records.find(r => Number(r.id) === Number(food.stallId));
+      } else {
+        stall = state.records.find(r => Number(r.id) === Number(normalizeStallId(targetId)));
+      }
+      if (!stall) return false;
+      return (
+        String(stall.ownerId || '') === String(prefs.userId || '') ||
+        (prefs.assignedStallId && Number(prefs.assignedStallId) === Number(stall.id))
+      );
+    }
+    return false;
+  }
+
+  async function saveStallImages(stallId, imagesInput) {
+    const imgs = normalizeImageList(imagesInput);
+    const id = Number(normalizeStallId(stallId));
+    try {
+      const res = await fetch(getApiUrl('stalls_api.php?action=update_images'), {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'update_images',
+          id,
+          images: imgs,
+          userId: state.preferences.userId,
+          userEmail: state.preferences.email,
+          actor: `${state.preferences.displayName} (${state.preferences.role})`
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data || !data.ok) {
+        return { ok: false, reason: (data && data.reason) || 'Failed to save stall pictures to Supabase.' };
+      }
+      const target = state.records.find(r => Number(r.id) === id);
+      if (target && data.record) {
+        target.images = normalizeImageList(data.record.images, data.record.image);
+        target.image = target.images[0] || '';
+      }
+      saveState();
+      window.dispatchEvent(new CustomEvent('pupili:rolechange', { detail: { role: state.preferences.role } }));
+      return { ok: true, message: data.message || 'Stall pictures saved to Supabase!', record: data.record };
+    } catch (err) {
+      return { ok: false, reason: 'Network error while saving stall pictures.' };
+    }
+  }
+
+  async function saveFoodImages(foodId, imagesInput) {
+    const imgs = normalizeImageList(imagesInput);
+    const id = String(foodId || '').trim();
+    try {
+      const res = await fetch(getApiUrl('foods_api.php?action=update_images'), {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'update_images',
+          id,
+          images: imgs,
+          userId: state.preferences.userId,
+          userEmail: state.preferences.email
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data || !data.ok) {
+        return { ok: false, reason: (data && data.reason) || 'Failed to save dish pictures to Supabase.' };
+      }
+      const fdRes = await fetch(getApiUrl('foods_api.php'), { credentials: 'same-origin' });
+      const fdData = await fdRes.json();
+      if (fdData && fdData.ok && Array.isArray(fdData.foods)) {
+        _origLsSet(LS_KEYS.customFoods, fdData.foods);
+      }
+      window.dispatchEvent(new CustomEvent('pupili:foods-updated'));
+      return { ok: true, message: data.message || 'Dish pictures saved to Supabase!', food: data.food };
+    } catch (err) {
+      return { ok: false, reason: 'Network error while saving dish pictures.' };
+    }
+  }
+
+  function compressImageFile(file, maxDim = 760, quality = 0.78) {
+    return new Promise((resolve, reject) => {
+      if (!file || !String(file.type || '').startsWith('image/')) {
+        reject(new Error('Please select valid image files only.'));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Could not read image file.'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Invalid image file.'));
+        img.onload = () => {
+          let w = img.naturalWidth || img.width || 640;
+          let h = img.naturalHeight || img.height || 480;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) {
+              h = Math.max(1, Math.round((h * maxDim) / w));
+              w = maxDim;
+            } else {
+              w = Math.max(1, Math.round((w * maxDim) / h));
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function createPhotoManager(containerEl, opts = {}) {
+    if (!containerEl) return null;
+    const maxPhotos = Number(opts.max || 10);
+    const label = opts.label || 'Pictures';
+    const uid = `pm_${Math.random().toString(36).slice(2, 8)}`;
+    let images = normalizeImageList(opts.initialImages || []).slice(0, maxPhotos);
+
+    containerEl.innerHTML = `
+      <div class="photo-mgr-box">
+        <div class="photo-mgr-head">
+          <span class="photo-mgr-title"><i data-lucide="images" style="width:16px;height:16px;color:var(--maroon);"></i> ${escapeHTML(label)} <small class="muted">(Up to ${maxPhotos})</small></span>
+          <span class="photo-mgr-count" id="${uid}-count">0 / ${maxPhotos}</span>
+        </div>
+        <div class="photo-mgr-controls">
+          <label class="btn btn-secondary btn-small" for="${uid}-file" style="cursor:pointer;margin:0;">
+            <i data-lucide="upload"></i> Upload Photos
+          </label>
+          <input type="file" id="${uid}-file" accept="image/*" multiple hidden />
+          <div class="photo-mgr-url-wrap">
+            <input type="url" id="${uid}-url" placeholder="Or paste image URL (https://...)" aria-label="Image URL" />
+            <button type="button" class="btn btn-secondary btn-small" id="${uid}-add-url">Add URL</button>
+          </div>
+        </div>
+        <div class="photo-mgr-grid" id="${uid}-grid"></div>
+      </div>
+    `;
+
+    const fileInput = containerEl.querySelector(`#${uid}-file`);
+    const urlInput = containerEl.querySelector(`#${uid}-url`);
+    const addUrlBtn = containerEl.querySelector(`#${uid}-add-url`);
+    const countEl = containerEl.querySelector(`#${uid}-count`);
+    const gridEl = containerEl.querySelector(`#${uid}-grid`);
+
+    function renderGrid() {
+      countEl.textContent = `${images.length} / ${maxPhotos}`;
+      if (fileInput) fileInput.disabled = images.length >= maxPhotos;
+      if (addUrlBtn) addUrlBtn.disabled = images.length >= maxPhotos;
+
+      if (!images.length) {
+        gridEl.innerHTML = `<div class="photo-mgr-empty">No pictures added yet. Upload up to ${maxPhotos} photos or paste an image URL above.</div>`;
+        refreshIcons();
+        return;
+      }
+
+      gridEl.innerHTML = images.map((src, idx) => `
+        <div class="photo-mgr-item ${idx === 0 ? 'is-cover' : ''}">
+          <span class="photo-mgr-badge">${idx === 0 ? '#1 Cover' : `#${idx + 1}`}</span>
+          <img src="${escapeHTML(src)}" alt="Preview ${idx + 1}" class="photo-mgr-thumb" />
+          <div class="photo-mgr-actions">
+            <button type="button" class="photo-mgr-btn" data-pm-cover="${idx}" ${idx === 0 ? 'disabled' : ''} title="Set as cover photo">Cover</button>
+            <div style="display:flex;gap:2px;">
+              <button type="button" class="photo-mgr-btn" data-pm-left="${idx}" ${idx === 0 ? 'disabled' : ''} title="Move left">&larr;</button>
+              <button type="button" class="photo-mgr-btn" data-pm-right="${idx}" ${idx === images.length - 1 ? 'disabled' : ''} title="Move right">&rarr;</button>
+              <button type="button" class="photo-mgr-btn danger" data-pm-del="${idx}" title="Remove">&times;</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      refreshIcons();
+    }
+
+    fileInput?.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      fileInput.value = '';
+      if (!files.length) return;
+      const slots = maxPhotos - images.length;
+      if (slots <= 0) {
+        showToast(`Maximum of ${maxPhotos} pictures reached.`, 'alert-circle');
+        return;
+      }
+      const chosen = files.slice(0, slots);
+      if (files.length > slots) {
+        showToast(`Only added ${slots} photo(s) to stay within the ${maxPhotos}-picture limit.`, 'info');
+      }
+      for (const f of chosen) {
+        try {
+          const dataUrl = await compressImageFile(f);
+          if (!images.includes(dataUrl) && images.length < maxPhotos) {
+            images.push(dataUrl);
+          }
+        } catch (err) {
+          showToast(err.message || 'Could not process selected image.', 'alert-circle');
+        }
+      }
+      renderGrid();
+    });
+
+    addUrlBtn?.addEventListener('click', () => {
+      const raw = (urlInput?.value || '').trim();
+      if (!raw) return;
+      if (!/^https?:\/\//i.test(raw)) {
+        showToast('Please enter a valid http:// or https:// image URL.', 'alert-circle');
+        return;
+      }
+      if (images.length >= maxPhotos) {
+        showToast(`Maximum of ${maxPhotos} pictures reached.`, 'alert-circle');
+        return;
+      }
+      if (images.includes(raw)) {
+        showToast('This image URL is already added.', 'info');
+        return;
+      }
+      images.push(raw);
+      urlInput.value = '';
+      renderGrid();
+    });
+
+    gridEl?.addEventListener('click', (e) => {
+      const cov = e.target.closest('[data-pm-cover]');
+      if (cov) {
+        const idx = Number(cov.dataset.pmCover);
+        if (idx > 0 && idx < images.length) {
+          const [picked] = images.splice(idx, 1);
+          images.unshift(picked);
+          renderGrid();
+        }
+        return;
+      }
+      const left = e.target.closest('[data-pm-left]');
+      if (left) {
+        const idx = Number(left.dataset.pmLeft);
+        if (idx > 0) {
+          [images[idx - 1], images[idx]] = [images[idx], images[idx - 1]];
+          renderGrid();
+        }
+        return;
+      }
+      const right = e.target.closest('[data-pm-right]');
+      if (right) {
+        const idx = Number(right.dataset.pmRight);
+        if (idx >= 0 && idx < images.length - 1) {
+          [images[idx], images[idx + 1]] = [images[idx + 1], images[idx]];
+          renderGrid();
+        }
+        return;
+      }
+      const del = e.target.closest('[data-pm-del]');
+      if (del) {
+        const idx = Number(del.dataset.pmDel);
+        images.splice(idx, 1);
+        renderGrid();
+      }
+    });
+
+    renderGrid();
+    return {
+      getImages: () => images.slice(0, maxPhotos),
+      setImages: (next) => {
+        images = normalizeImageList(next).slice(0, maxPhotos);
+        renderGrid();
+      },
+      refresh: renderGrid
+    };
+  }
+
+  function openPictureEditorModal({ type, id, onSaved }) {
+    const isFood = type === 'food';
+    const item = isFood
+      ? getFoods().find(f => String(f.id) === String(id))
+      : state.records.find(r => Number(r.id) === Number(normalizeStallId(id)));
+    if (!item) {
+      showToast(`${isFood ? 'Dish' : 'Stall'} not found.`, 'alert-circle');
+      return;
+    }
+    if (!canManagePictures(isFood ? 'food' : 'stall', item.id)) {
+      showToast('Only Administrators or the assigned Staff Stall Operator can edit these pictures.', 'alert-circle');
+      return;
+    }
+
+    let overlay = document.getElementById('pupili-photo-editor-modal');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'pupili-photo-editor-modal';
+      overlay.className = 'modal-overlay';
+      overlay.hidden = true;
+      document.body.appendChild(overlay);
+    }
+
+    const currentImgs = isFood ? getFoodImages(item) : getStallImages(item);
+    overlay.innerHTML = `
+      <section class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="pupili-pem-title">
+        <button type="button" class="modal-close" id="pupili-pem-close" aria-label="Close modal">
+          <i data-lucide="x"></i>
+        </button>
+        <div class="modal-head">
+          <span class="category-icon"><i data-lucide="images"></i></span>
+          <div>
+            <h2 id="pupili-pem-title">Edit Pictures: ${escapeHTML(item.name)}</h2>
+            <p class="panel-sub" style="margin:0;">Upload or add up to 10 pictures for this ${isFood ? 'dish' : 'stall'}. The #1 Cover picture displays on cards.</p>
+          </div>
+        </div>
+        <div id="pupili-pem-mount"></div>
+        <div class="form-actions" style="margin-top:16px;">
+          <button type="button" class="btn btn-secondary" id="pupili-pem-cancel">Cancel</button>
+          <button type="button" class="btn btn-primary" id="pupili-pem-save"><i data-lucide="save"></i> Save Pictures to Supabase</button>
+        </div>
+      </section>
+    `;
+    overlay.hidden = false;
+
+    const mgr = createPhotoManager(overlay.querySelector('#pupili-pem-mount'), {
+      max: 10,
+      label: isFood ? 'Dish Pictures' : 'Stall Pictures',
+      initialImages: currentImgs
+    });
+
+    const closeModal = () => { overlay.hidden = true; };
+    overlay.querySelector('#pupili-pem-close').addEventListener('click', closeModal);
+    overlay.querySelector('#pupili-pem-cancel').addEventListener('click', closeModal);
+    overlay.querySelector('#pupili-pem-save').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2"></i> Saving...`;
+      refreshIcons();
+
+      const imgs = mgr.getImages();
+      const res = isFood ? await saveFoodImages(item.id, imgs) : await saveStallImages(item.id, imgs);
+      btn.disabled = false;
+      btn.innerHTML = `<i data-lucide="save"></i> Save Pictures to Supabase`;
+      refreshIcons();
+
+      if (!res.ok) {
+        showToast(res.reason || 'Failed to save pictures.', 'alert-circle');
+        return;
+      }
+      closeModal();
+      showToast(res.message || 'Pictures saved to Supabase!', 'check-circle');
+
+      const detailHost = document.getElementById('pupili-detail-view-host');
+      if (detailHost && !detailHost.hidden) {
+        if (isFood) openFoodDetails(item.id, false);
+        else openStallDetails(item.id, false);
+      }
+      if (typeof onSaved === 'function') onSaved(res);
+    });
+    refreshIcons();
   }
 
   function getFoodsForStall(stallId) {
@@ -2169,8 +2612,10 @@
     const fav = isFavFood(food.id);
     const ratingInfo = getFoodRatingSummary(food.id);
     const isAvailable = food.available !== false && (!stall || stall.status === 'ACTIVE');
-    const commImg1 = PLACEHOLDER_IMG(`${food.id}-comm-1`, 360, 260);
-    const commImg2 = PLACEHOLDER_IMG(`${food.id}-comm-2`, 360, 260);
+    const imgs = getFoodImages(food);
+    const mainImg = imgs[0] || PLACEHOLDER_IMG(food.name);
+    const commImg1 = imgs[1] || imgs[0] || PLACEHOLDER_IMG(`${food.id}-comm-1`, 360, 260);
+    const commImg2 = imgs[2] || imgs[0] || PLACEHOLDER_IMG(`${food.id}-comm-2`, 360, 260);
 
     return `
       <article class="card food-card pupili-3d-card" data-food-id="${escapeHTML(food.id)}">
@@ -2178,14 +2623,14 @@
           <div class="media-3d-stage">
             <div class="media-3d-stack">
               <div class="photo-layer photo-main">
-                <img src="${escapeHTML(food.image || PLACEHOLDER_IMG(food.name))}" alt="${escapeHTML(food.name)}" loading="lazy" />
+                <img src="${escapeHTML(mainImg)}" alt="${escapeHTML(food.name)}" loading="lazy" />
               </div>
               <div class="photo-layer photo-sub sub-1">
-                <img src="${commImg1}" alt="${escapeHTML(food.name)} photo 1" loading="lazy" />
-                <span class="photo-sub-tag">Food</span>
+                <img src="${escapeHTML(commImg1)}" alt="${escapeHTML(food.name)} photo 1" loading="lazy" />
+                <span class="photo-sub-tag">${imgs.length > 1 ? `Photo 2/${imgs.length}` : 'Food'}</span>
               </div>
               <div class="photo-layer photo-sub sub-2">
-                <img src="${commImg2}" alt="${escapeHTML(food.name)} photo 2" loading="lazy" />
+                <img src="${escapeHTML(commImg2)}" alt="${escapeHTML(food.name)} photo 2" loading="lazy" />
                 <span class="photo-sub-tag">${isAvailable ? 'Available' : 'Unavailable'}</span>
               </div>
             </div>
@@ -2199,7 +2644,7 @@
               </div>
             </div>
           </div>
-          <span class="hint-3d-pill">${escapeHTML(food.category)}</span>
+          <span class="hint-3d-pill">${escapeHTML(food.category)}${imgs.length ? ` · ${imgs.length} Photo${imgs.length > 1 ? 's' : ''}` : ''}</span>
           <button type="button" class="heart-btn ${fav ? 'active' : ''}" data-fav-food="${escapeHTML(food.id)}" aria-label="Favorite ${escapeHTML(food.name)}">
             <i data-lucide="heart"></i>
           </button>
@@ -2230,9 +2675,10 @@
     const isOpen = stall.status === 'ACTIVE';
     const ratingInfo = getStallRatingSummary(stall.id);
     const stallFoodsCount = getFoodsForStall(stall.id).length;
-    const imgUrl = PLACEHOLDER_IMG(`stall-${stall.id}-${stall.name}`);
-    const commImg1 = PLACEHOLDER_IMG(`stall-${stall.id}-comm-1`, 400, 260);
-    const commImg2 = PLACEHOLDER_IMG(`stall-${stall.id}-comm-2`, 400, 260);
+    const imgs = getStallImages(stall);
+    const imgUrl = imgs[0] || PLACEHOLDER_IMG(`stall-${stall.id}-${stall.name}`);
+    const commImg1 = imgs[1] || imgs[0] || PLACEHOLDER_IMG(`stall-${stall.id}-comm-1`, 400, 260);
+    const commImg2 = imgs[2] || imgs[0] || PLACEHOLDER_IMG(`stall-${stall.id}-comm-2`, 400, 260);
 
     return `
       <article class="card stall-card pupili-3d-card" data-stall-id="${escapeHTML(stall.id)}">
@@ -2240,14 +2686,14 @@
           <div class="media-3d-stage">
             <div class="media-3d-stack">
               <div class="photo-layer photo-main">
-                <img src="${imgUrl}" alt="${escapeHTML(stall.name)}" loading="lazy" />
+                <img src="${escapeHTML(imgUrl)}" alt="${escapeHTML(stall.name)}" loading="lazy" />
               </div>
               <div class="photo-layer photo-sub sub-1">
-                <img src="${commImg1}" alt="${escapeHTML(stall.name)} photo 1" loading="lazy" />
-                <span class="photo-sub-tag">${stallFoodsCount} Dishes</span>
+                <img src="${escapeHTML(commImg1)}" alt="${escapeHTML(stall.name)} photo 1" loading="lazy" />
+                <span class="photo-sub-tag">${imgs.length > 1 ? `Photo 2/${imgs.length}` : `${stallFoodsCount} Dishes`}</span>
               </div>
               <div class="photo-layer photo-sub sub-2">
-                <img src="${commImg2}" alt="${escapeHTML(stall.name)} photo 2" loading="lazy" />
+                <img src="${escapeHTML(commImg2)}" alt="${escapeHTML(stall.name)} photo 2" loading="lazy" />
                 <span class="photo-sub-tag">Stall</span>
               </div>
             </div>
@@ -2262,7 +2708,7 @@
             </div>
           </div>
           <span class="status-pill ${isOpen ? 'open' : 'closed'}">${escapeHTML(stall.status)}</span>
-          <span class="hint-3d-pill">${stallFoodsCount} Menu Items</span>
+          <span class="hint-3d-pill">${stallFoodsCount} Menu Items${imgs.length ? ` · ${imgs.length} Photo${imgs.length > 1 ? 's' : ''}` : ''}</span>
           <button type="button" class="heart-btn ${fav ? 'active' : ''}" data-fav-stall="${escapeHTML(stall.id)}" aria-label="Favorite ${escapeHTML(stall.name)}">
             <i data-lucide="heart"></i>
           </button>
@@ -2459,6 +2905,51 @@
     });
   }
 
+  function buildDetailMediaGalleryHTML(images, altText, fallbackSeed) {
+    const gallery = images.length ? images : [PLACEHOLDER_IMG(fallbackSeed, 840, 520)];
+    const hasMulti = gallery.length > 1;
+    return `
+      <div class="detail-hero-media-col" data-detail-gallery>
+        <div class="detail-hero-media">
+          <img src="${escapeHTML(gallery[0])}" alt="${escapeHTML(altText)}" class="card-img-zoom" data-gallery-main />
+          ${hasMulti ? `
+            <button type="button" class="detail-gallery-arrow prev" data-gallery-prev aria-label="Previous picture">&lsaquo;</button>
+            <button type="button" class="detail-gallery-arrow next" data-gallery-next aria-label="Next picture">&rsaquo;</button>
+            <span class="detail-gallery-counter" data-gallery-counter>1 / ${gallery.length}</span>
+          ` : ''}
+        </div>
+        ${hasMulti ? `
+          <div class="detail-gallery-thumbs" role="list">
+            ${gallery.map((src, i) => `
+              <button type="button" class="detail-gallery-thumb-btn ${i === 0 ? 'active' : ''}" data-gallery-idx="${i}" aria-label="View picture ${i + 1}">
+                <img src="${escapeHTML(src)}" alt="${escapeHTML(altText)} photo ${i + 1}" />
+              </button>
+            `).join('')}
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  function wireDetailMediaGallery(container, images) {
+    if (!container || !images || images.length <= 1) return;
+    const mainImg = container.querySelector('[data-gallery-main]');
+    const counter = container.querySelector('[data-gallery-counter]');
+    const thumbBtns = Array.from(container.querySelectorAll('[data-gallery-idx]'));
+    let cur = 0;
+
+    function show(idx) {
+      cur = (idx + images.length) % images.length;
+      if (mainImg) mainImg.src = images[cur];
+      if (counter) counter.textContent = `${cur + 1} / ${images.length}`;
+      thumbBtns.forEach((b, i) => b.classList.toggle('active', i === cur));
+    }
+
+    container.querySelector('[data-gallery-prev]')?.addEventListener('click', () => show(cur - 1));
+    container.querySelector('[data-gallery-next]')?.addEventListener('click', () => show(cur + 1));
+    thumbBtns.forEach(b => b.addEventListener('click', () => show(Number(b.dataset.galleryIdx))));
+  }
+
   function openStallDetails(stallId, pushUrl = true) {
     const stall = state.records.find(r => Number(r.id) === Number(normalizeStallId(stallId)));
     if (!stall) {
@@ -2476,7 +2967,8 @@
     const stallFoods = getFoodsForStall(stall.id);
     const isOpen = stall.status === 'ACTIVE';
     const fav = isFavStall(stall.id);
-    const coverImg = PLACEHOLDER_IMG(`stall-${stall.id}-${stall.name}`, 840, 520);
+    const stallImgs = getStallImages(stall);
+    const canEditPics = canManagePictures('stall', stall.id);
 
     const foodsGridHTML = stallFoods.length
       ? `<div class="detail-food-grid">${stallFoods.map(foodCardHTML).join('')}</div>`
@@ -2497,6 +2989,11 @@
             <span>Back to Stalls Directory</span>
           </button>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${canEditPics ? `
+              <button type="button" class="btn btn-secondary" data-edit-pictures-type="stall" data-edit-pictures-id="${escapeHTML(stall.id)}">
+                <i data-lucide="images"></i> Edit Photos (${stallImgs.length}/10)
+              </button>
+            ` : ''}
             <button type="button" class="btn btn-secondary" data-open-streetview="${escapeHTML(stall.id)}">
               <i data-lucide="eye"></i> Google Street View
             </button>
@@ -2510,9 +3007,7 @@
         </div>
 
         <section class="detail-hero-card">
-          <div class="detail-hero-media">
-            <img src="${coverImg}" alt="${escapeHTML(stall.name)}" class="card-img-zoom" />
-          </div>
+          ${buildDetailMediaGalleryHTML(stallImgs, stall.name, `stall-${stall.id}-${stall.name}`)}
           <div class="detail-hero-body">
             <div>
               <div class="detail-badge-row" style="margin-bottom:10px;">
@@ -2564,6 +3059,7 @@
       </div>
     `;
 
+    wireDetailMediaGallery(targetHost, stallImgs);
     wireDetailRatingForm(targetHost);
     if (pushUrl && window.history && window.history.pushState) {
       const url = new URL(window.location.href);
@@ -2593,7 +3089,10 @@
     const stallRating = stall ? getStallRatingSummary(stall.id) : { avg: 0, count: 0, reviews: [] };
     const isAvailable = food.available !== false && (!stall || stall.status === 'ACTIVE');
     const fav = isFavFood(food.id);
-    const stallThumb = stall ? PLACEHOLDER_IMG(`stall-${stall.id}-${stall.name}`, 240, 240) : PLACEHOLDER_IMG('stall');
+    const foodImgs = getFoodImages(food);
+    const stallImgs = stall ? getStallImages(stall) : [];
+    const stallThumb = stallImgs[0] || (stall ? PLACEHOLDER_IMG(`stall-${stall.id}-${stall.name}`, 240, 240) : PLACEHOLDER_IMG('stall'));
+    const canEditPics = canManagePictures('food', food.id);
 
     targetHost.innerHTML = `
       <div class="pupili-detail-view">
@@ -2610,6 +3109,11 @@
             </button>
           `}
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${canEditPics ? `
+              <button type="button" class="btn btn-secondary" data-edit-pictures-type="food" data-edit-pictures-id="${escapeHTML(food.id)}">
+                <i data-lucide="images"></i> Edit Photos (${foodImgs.length}/10)
+              </button>
+            ` : ''}
             <button type="button" class="btn btn-secondary" data-fav-food="${escapeHTML(food.id)}">
               <i data-lucide="heart"></i> ${fav ? 'Saved in Favorites' : 'Favorite Dish'}
             </button>
@@ -2620,9 +3124,7 @@
         </div>
 
         <section class="detail-hero-card">
-          <div class="detail-hero-media">
-            <img src="${escapeHTML(food.image || PLACEHOLDER_IMG(food.name, 840, 520))}" alt="${escapeHTML(food.name)}" class="card-img-zoom" />
-          </div>
+          ${buildDetailMediaGalleryHTML(foodImgs, food.name, food.name)}
           <div class="detail-hero-body">
             <div>
               <div class="detail-badge-row" style="margin-bottom:10px;">
@@ -2688,6 +3190,7 @@
       </div>
     `;
 
+    wireDetailMediaGallery(targetHost, foodImgs);
     wireDetailRatingForm(targetHost);
     if (pushUrl && window.history && window.history.pushState) {
       const url = new URL(window.location.href);
@@ -3158,6 +3661,21 @@
         return;
       }
 
+      if (e.target.closest('[data-fav-id]')) {
+        return;
+      }
+
+      const editPicsBtn = e.target.closest('[data-edit-pictures-type][data-edit-pictures-id]');
+      if (editPicsBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        openPictureEditorModal({
+          type: editPicsBtn.getAttribute('data-edit-pictures-type'),
+          id: editPicsBtn.getAttribute('data-edit-pictures-id')
+        });
+        return;
+      }
+
       const svBtn = e.target.closest('[data-open-streetview]');
       if (svBtn) {
         e.preventDefault();
@@ -3493,6 +4011,13 @@
         _origLsSet(LS_KEYS.customFoods, fdData.foods);
         window.dispatchEvent(new CustomEvent('pupili:foods-updated'));
       }
+
+      const detailHost = document.getElementById('pupili-detail-view-host');
+      if (detailHost && !detailHost.hidden) {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('food')) openFoodDetails(params.get('food'), false);
+        else if (params.get('stall')) openStallDetails(params.get('stall'), false);
+      }
     } catch (err) {}
   }
 
@@ -3504,6 +4029,15 @@
     FOODS,
     getFoods,
     getFoodsForStall,
+    getStallImages,
+    getFoodImages,
+    canManagePictures,
+    saveStallImages,
+    saveFoodImages,
+    createPhotoManager,
+    openPictureEditorModal,
+    compressImageFile,
+    syncFromMySQL,
     SEED_FEEDBACK,
     ANNOUNCEMENTS,
     state,
@@ -3592,8 +4126,19 @@
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ stall: res.record, actor: `${state.preferences.displayName} (${state.preferences.role})` })
-      }).then(() => syncFromMySQL()).catch(() => {});
+        body: JSON.stringify({
+          stall: res.record,
+          userId: state.preferences.userId,
+          userEmail: state.preferences.email,
+          actor: `${state.preferences.displayName} (${state.preferences.role})`
+        })
+      })
+        .then(r => r.json())
+        .then(apiRes => {
+          if (apiRes && !apiRes.ok) showToast(apiRes.reason || 'Failed to save stall to Supabase.', 'alert-circle');
+          else syncFromMySQL();
+        })
+        .catch(() => {});
     }
     return res;
   };
@@ -3606,8 +4151,19 @@
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ stall: res.record, actor: `${state.preferences.displayName} (${state.preferences.role})` })
-      }).then(() => syncFromMySQL()).catch(() => {});
+        body: JSON.stringify({
+          stall: res.record,
+          userId: state.preferences.userId,
+          userEmail: state.preferences.email,
+          actor: `${state.preferences.displayName} (${state.preferences.role})`
+        })
+      })
+        .then(r => r.json())
+        .then(apiRes => {
+          if (apiRes && !apiRes.ok) showToast(apiRes.reason || 'Failed to update stall in Supabase.', 'alert-circle');
+          else syncFromMySQL();
+        })
+        .catch(() => {});
     }
     return res;
   };
