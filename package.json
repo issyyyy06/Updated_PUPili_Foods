@@ -1,0 +1,11 @@
+{
+  "name": "pupili-foods",
+  "version": "1.0.0",
+  "description": "PUPili Foods Full-Stack Campus & Pureza Food Directory on Vercel + PostgreSQL",
+  "private": true,
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "nodemailer": "^6.9.15",
+    "pg": "^8.13.0"
+  }
+}

@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PUPili Foods | Sign In</title>
+  <script>
+    // Apply saved theme immediately before first paint to prevent flash
+    (function () {
+      try {
+        var saved = localStorage.getItem('pupili_theme');
+        var theme = (saved === 'dark' || saved === 'light') ? saved : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+  <!-- Vercel Real-Time Web Analytics Script -->
+  <script defer src="/_vercel/insights/script.js"></script>
+  <link rel="stylesheet" href="login.css" />
+</head>
+<body>
+
+  <div class="auth-shell">
+    <!-- Top Brand Navigation Bar -->
+    <header class="auth-topbar">
+      <a href="index.html" class="auth-brand" aria-label="PUPili Foods Home">
+        <span class="auth-brand-mark" aria-hidden="true">P</span>
+        <span class="auth-brand-text">PUPili <strong>Foods</strong></span>
+      </a>
+
+      <div class="auth-topbar-actions">
+        <span class="auth-campus-pill">
+          <i data-lucide="map-pin"></i>
+          PUP Sta. Mesa &amp; Pureza Guide
+        </span>
+
+        <!-- 3D Theme Toggle Button -->
+        <button
+          type="button"
+          id="theme-toggle-btn"
+          class="theme-toggle-3d"
+          aria-label="Switch to Dark Mode"
+          aria-pressed="false"
+          title="Switch between Light and Dark mode"
+        >
+          <span class="theme-toggle-stage" aria-hidden="true">
+            <span class="theme-icon theme-icon-sun">
+              <i data-lucide="sun"></i>
+            </span>
+            <span class="theme-icon theme-icon-moon">
+              <i data-lucide="moon"></i>
+            </span>
+          </span>
+          <span class="theme-toggle-label" id="theme-toggle-label">Light</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="auth-main" aria-live="polite">
+      <!-- Scoped Interactive Glow Card (Glow activates ONLY on Login views) -->
+      <div class="auth-card" id="auth-card" data-glow-enabled="false">
+        <div class="auth-card-content">
+
+          <!-- =========================================================
+               SECTION 1: ROLE SELECTION SCREEN (Default View)
+               ========================================================= -->
+          <section id="view-role-select" class="auth-view" aria-labelledby="role-select-heading">
+            <div class="auth-header">
+              <span class="auth-eyebrow">Campus Food Directory</span>
+              <h1 id="role-select-heading" class="auth-title">Welcome to PUPili Foods</h1>
+              <p class="auth-subtitle">Select your account type to continue to your workspace.</p>
+            </div>
+
+            <div class="role-card-list" role="list">
+              <button type="button" class="role-option-card" data-select-role="USER">
+                <span class="role-option-icon">
+                  <i data-lucide="graduation-cap"></i>
+                </span>
+                <span class="role-option-body">
+                  <strong>Students / Users</strong>
+                  <small>Browse campus zones, filter budget meals, save favorites, and rate stalls.</small>
+                </span>
+                <i data-lucide="chevron-right" class="role-option-arrow"></i>
+              </button>
+
+              <button type="button" class="role-option-card" data-select-role="STAFF">
+                <span class="role-option-icon role-icon-staff">
+                  <i data-lucide="briefcase"></i>
+                </span>
+                <span class="role-option-body">
+                  <strong>Staff</strong>
+                  <small>Review stall listings, verify operating hours, and moderate community submissions.</small>
+                </span>
+                <i data-lucide="chevron-right" class="role-option-arrow"></i>
+              </button>
+
+              <button type="button" class="role-option-card" data-select-role="ADMIN">
+                <span class="role-option-icon role-icon-admin">
+                  <i data-lucide="shield-check"></i>
+                </span>
+                <span class="role-option-body">
+                  <strong>Admin</strong>
+                  <small>Manage campus records, audit logs, workflow states, and system verification.</small>
+                </span>
+                <i data-lucide="chevron-right" class="role-option-arrow"></i>
+              </button>
+            </div>
+
+            <footer class="auth-legal">
+              By continuing, you agree to the PUPili Foods
+              <a href="#terms" class="auth-link" data-legal-modal="terms">Terms of Use</a> and
+              <a href="#privacy" class="auth-link" data-legal-modal="privacy">Privacy Statement</a>.
+            </footer>
+          </section>
+
+          <!-- =========================================================
+               SECTION 2A: STUDENT / USER LOGIN (Interactive Glow Active)
+               ========================================================= -->
+          <section id="view-user-login" class="auth-view" aria-labelledby="user-login-heading" hidden>
+            <div class="auth-view-top">
+              <button type="button" class="auth-back-btn" data-back-to-roles>
+                <i data-lucide="arrow-left"></i>
+                <span>Back to Role Selection</span>
+              </button>
+              <span class="auth-role-badge">Students / Users</span>
+            </div>
+
+            <div class="auth-header">
+              <h1 id="user-login-heading" class="auth-title">Student Sign In</h1>
+              <p class="auth-subtitle">Enter your registered email and password to access your food guide.</p>
+            </div>
+
+            <div class="auth-alert auth-alert-error" id="user-login-error" role="alert" hidden></div>
+            <div class="auth-alert auth-alert-success" id="user-login-success" role="status" hidden></div>
+
+            <form id="form-user-login" class="auth-form" novalidate>
+              <div class="auth-field">
+                <label for="user-login-email" class="auth-label">Email Address</label>
+                <input
+                  type="email"
+                  id="user-login-email"
+                  class="auth-input"
+                  placeholder="you@example.com"
+                  autocomplete="email"
+                  required
+                />
+                <p class="auth-field-error" id="err-user-login-email" hidden></p>
+              </div>
+
+              <div class="auth-field">
+                <div class="auth-label-row">
+                  <label for="user-login-password" class="auth-label">Password</label>
+                  <button type="button" class="auth-forgot-btn" data-open-forgot="USER">
+                    Forgot Password?
+                  </button>
+                </div>
+                <div class="auth-password-wrap">
+                  <input
+                    type="password"
+                    id="user-login-password"
+                    class="auth-input"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    class="auth-eye-btn"
+                    data-toggle-password="user-login-password"
+                    aria-label="Show password"
+                    aria-pressed="false"
+                  >
+                    <i data-lucide="eye"></i>
+                  </button>
+                </div>
+                <p class="auth-field-error" id="err-user-login-password" hidden></p>
+              </div>
+
+              <button type="submit" class="auth-primary-btn" id="btn-user-login-submit">
+                <span>Login</span>
+              </button>
+            </form>
+
+            <div class="auth-switch-bar">
+              <span>Don't have a student account yet?</span>
+              <button type="button" class="auth-inline-link" id="btn-open-register">Create Account</button>
+            </div>
+          </section>
+
+          <!-- =========================================================
+               SECTION 2B: STUDENT / USER REGISTRATION (Glow Disabled)
+               ========================================================= -->
+          <section id="view-user-register" class="auth-view" aria-labelledby="user-register-heading" hidden>
+            <div class="auth-view-top">
+              <button type="button" class="auth-back-btn" data-back-to-roles>
+                <i data-lucide="arrow-left"></i>
+                <span>Back to Role Selection</span>
+              </button>
+              <span class="auth-role-badge">Students / Users</span>
+            </div>
+
+            <div class="auth-header">
+              <h1 id="user-register-heading" class="auth-title">Create Student Account</h1>
+              <p class="auth-subtitle">Save your favorite Pureza &amp; Lagoon stalls and share ratings.</p>
+            </div>
+
+            <div class="auth-alert auth-alert-error" id="user-register-error" role="alert" hidden></div>
+            <div class="auth-alert auth-alert-success" id="user-register-success" role="status" hidden></div>
+
+            <form id="form-user-register" class="auth-form" novalidate>
+              <div class="auth-field">
+                <label for="reg-fullname" class="auth-label">Full Name</label>
+                <input
+                  type="text"
+                  id="reg-fullname"
+                  class="auth-input"
+                  placeholder="e.g. Juan Dela Cruz"
+                  autocomplete="name"
+                  required
+                />
+                <p class="auth-field-error" id="err-reg-fullname" hidden></p>
+              </div>
+
+              <div class="auth-field">
+                <label for="reg-email" class="auth-label">Email Address</label>
+                <input
+                  type="email"
+                  id="reg-email"
+                  class="auth-input"
+                  placeholder="you@example.com"
+                  autocomplete="email"
+                  required
+                />
+                <p class="auth-field-error" id="err-reg-email" hidden></p>
+              </div>
+
+              <div class="auth-field">
+                <label for="reg-password" class="auth-label">Password</label>
+                <div class="auth-password-wrap">
+                  <input
+                    type="password"
+                    id="reg-password"
+                    class="auth-input"
+                    placeholder="Min. 8 characters, with a letter &amp; number"
+                    autocomplete="new-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    class="auth-eye-btn"
+                    data-toggle-password="reg-password"
+                    aria-label="Show password"
+                    aria-pressed="false"
+                  >
+                    <i data-lucide="eye"></i>
+                  </button>
+                </div>
+                <p class="auth-field-error" id="err-reg-password" hidden></p>
+              </div>
+
+              <div class="auth-field">
+                <label for="reg-confirm-password" class="auth-label">Re-enter Password</label>
+                <div class="auth-password-wrap">
+                  <input
+                    type="password"
+                    id="reg-confirm-password"
+                    class="auth-input"
+                    placeholder="Re-enter your password"
+                    autocomplete="new-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    class="auth-eye-btn"
+                    data-toggle-password="reg-confirm-password"
+                    aria-label="Show confirm password"
+                    aria-pressed="false"
+                  >
+                    <i data-lucide="eye"></i>
+                  </button>
+                </div>
+                <p class="auth-field-error" id="err-reg-confirm" hidden></p>
+              </div>
+
+              <button type="submit" class="auth-primary-btn" id="btn-register-submit">
+                <span>Create Account</span>
+              </button>
+            </form>
+
+            <div class="auth-switch-bar">
+              <span>Already have an account?</span>
+              <button type="button" class="auth-inline-link" id="btn-back-user-login">Return to Login</button>
+            </div>
+          </section>
+
+          <!-- =========================================================
+               SECTION 4: STAFF LOGIN (Interactive Glow Active)
+               ========================================================= -->
+          <section id="view-staff-login" class="auth-view" aria-labelledby="staff-login-heading" hidden>
+            <div class="auth-view-top">
+              <button type="button" class="auth-back-btn" data-back-to-roles>
+                <i data-lucide="arrow-left"></i>
+                <span>Back to Role Selection</span>
+              </button>
+              <span class="auth-role-badge badge-staff">Staff</span>
+            </div>
+
+            <div class="auth-header">
+              <h1 id="staff-login-heading" class="auth-title">Staff Sign In</h1>
+              <p class="auth-subtitle">Sign in with your Staff username to review and moderate stalls.</p>
+            </div>
+
+            <div class="staff-subtype-selector" role="group" aria-label="Staff account type">
+              <button type="button" class="staff-subtype-btn active" data-staff-subtype="MODERATOR" aria-pressed="true">
+                <i data-lucide="shield-check"></i> Staff Moderator
+              </button>
+              <button type="button" class="staff-subtype-btn" data-staff-subtype="STALL_OPERATOR" aria-pressed="false">
+                <i data-lucide="chef-hat"></i> Stall Operator
+              </button>
+            </div>
+            <p id="staff-subtype-hint" class="staff-subtype-hint"><strong>Staff Moderator:</strong> Review pending stalls, verify operating hours, and moderate community submissions.</p>
+
+            <div class="auth-alert auth-alert-error" id="staff-login-error" role="alert" hidden></div>
+            <div class="auth-alert auth-alert-success" id="staff-login-success" role="status" hidden></div>
+
+            <form id="form-staff-login" class="auth-form" novalidate>
+              <div class="auth-field">
+                <label for="staff-login-username" class="auth-label">Username</label>
+                <input
+                  type="text"
+                  id="staff-login-username"
+                  class="auth-input"
+                  placeholder="Enter your Staff username"
+                  autocomplete="username"
+                  required
+                />
+                <p class="auth-field-error" id="err-staff-username" hidden></p>
+              </div>
+
+              <div class="auth-field">
+                <div class="auth-label-row">
+                  <label for="staff-login-password" class="auth-label">Password</label>
+                  <button type="button" class="auth-forgot-btn" data-open-forgot="STAFF">
+                    Forgot Password?
+                  </button>
+                </div>
+                <div class="auth-password-wrap">
+                  <input
+                    type="password"
+                    id="staff-login-password"
+                    class="auth-input"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    class="auth-eye-btn"
+                    data-toggle-password="staff-login-password"
+                    aria-label="Show password"
+                    aria-pressed="false"
+                  >
+                    <i data-lucide="eye"></i>
+                  </button>
+                </div>
+                <p class="auth-field-error" id="err-staff-password" hidden></p>
+              </div>
+
+              <button type="submit" class="auth-primary-btn" id="btn-staff-login-submit">
+                <span>Login</span>
+              </button>
+            </form>
+          </section>
+
+          <!-- =========================================================
+               SECTION 5: ADMIN LOGIN (Interactive Glow Active)
+               ========================================================= -->
+          <section id="view-admin-login" class="auth-view" aria-labelledby="admin-login-heading" hidden>
+            <div class="auth-view-top">
+              <button type="button" class="auth-back-btn" data-back-to-roles>
+                <i data-lucide="arrow-left"></i>
+                <span>Back to Role Selection</span>
+              </button>
+              <span class="auth-role-badge badge-admin">Admin</span>
+            </div>
+
+            <div class="auth-header">
+              <h1 id="admin-login-heading" class="auth-title">Administrator Sign In</h1>
+              <p class="auth-subtitle">Sign in with your Administrator username to manage PUPili Foods.</p>
+            </div>
+
+            <div class="auth-alert auth-alert-error" id="admin-login-error" role="alert" hidden></div>
+            <div class="auth-alert auth-alert-success" id="admin-login-success" role="status" hidden></div>
+
+            <form id="form-admin-login" class="auth-form" novalidate>
+              <div class="auth-field">
+                <label for="admin-login-username" class="auth-label">Username</label>
+                <input
+                  type="text"
+                  id="admin-login-username"
+                  class="auth-input"
+                  placeholder="Enter your Admin username"
+                  autocomplete="username"
+                  required
+                />
+                <p class="auth-field-error" id="err-admin-username" hidden></p>
+              </div>
+
+              <div class="auth-field">
+                <div class="auth-label-row">
+                  <label for="admin-login-password" class="auth-label">Password</label>
+                  <button type="button" class="auth-forgot-btn" data-open-forgot="ADMIN">
+                    Forgot Password?
+                  </button>
+                </div>
+                <div class="auth-password-wrap">
+                  <input
+                    type="password"
+                    id="admin-login-password"
+                    class="auth-input"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    class="auth-eye-btn"
+                    data-toggle-password="admin-login-password"
+                    aria-label="Show password"
+                    aria-pressed="false"
+                  >
+                    <i data-lucide="eye"></i>
+                  </button>
+                </div>
+                <p class="auth-field-error" id="err-admin-password" hidden></p>
+              </div>
+
+              <button type="submit" class="auth-primary-btn" id="btn-admin-login-submit">
+                <span>Login</span>
+              </button>
+            </form>
+          </section>
+
+          <!-- =========================================================
+               SECTION 3 - STEP 1: FORGOT PASSWORD (REQUEST CODE)
+               ========================================================= -->
+          <section id="view-forgot-step1" class="auth-view" aria-labelledby="forgot-step1-heading" hidden>
+            <div class="auth-view-top">
+              <button type="button" class="auth-back-btn" id="btn-forgot-back-login">
+                <i data-lucide="arrow-left"></i>
+                <span>Back to Login</span>
+              </button>
+              <span class="auth-role-badge" id="forgot-role-badge">Students / Users</span>
+            </div>
+
+            <div class="auth-header">
+              <h1 id="forgot-step1-heading" class="auth-title">Reset Your Password</h1>
+              <p class="auth-subtitle">Enter the email address associated with your account to receive a 6-digit verification code.</p>
+            </div>
+
+            <div class="auth-alert auth-alert-error" id="forgot-step1-error" role="alert" hidden></div>
+            <div class="auth-alert auth-alert-success" id="forgot-step1-success" role="status" hidden></div>
+
+            <form id="form-forgot-step1" class="auth-form" novalidate>
+              <div class="auth-field">
+                <label for="forgot-email" class="auth-label">Registered Email Address</label>
+                <input
+                  type="email"
+                  id="forgot-email"
+                  class="auth-input"
+                  placeholder="you@example.com"
+                  autocomplete="email"
+                  required
+                />
+                <p class="auth-field-error" id="err-forgot-email" hidden></p>
+              </div>
+
+              <button type="submit" class="auth-primary-btn" id="btn-send-code">
+                <span>Send Code</span>
+              </button>
+            </form>
+
+            <div class="auth-switch-bar">
+              <button type="button" class="auth-inline-link" data-back-to-roles>Return to Role Selection</button>
+            </div>
+          </section>
+
+          <!-- =========================================================
+               SECTION 3 - STEP 2: ENTER SIX DIGIT VERIFICATION CODE
+               ========================================================= -->
+          <section id="view-forgot-step2" class="auth-view" aria-labelledby="forgot-step2-heading" hidden>
+            <div class="auth-view-top">
+              <button type="button" class="auth-back-btn" id="btn-step2-back-login">
+                <i data-lucide="arrow-left"></i>
+                <span>Back to Login</span>
+              </button>
+              <span class="auth-role-badge" id="otp-role-badge">Step 2 of 3</span>
+            </div>
+
+            <div class="auth-header">
+              <h1 id="forgot-step2-heading" class="auth-title">Enter Verification Code</h1>
+              <p class="auth-subtitle" id="otp-instruction-text">
+                Enter the 6-digit code sent to your email address.
+              </p>
+            </div>
+
+            <div class="auth-alert auth-alert-error" id="forgot-step2-error" role="alert" hidden></div>
+            <div class="auth-alert auth-alert-success" id="forgot-step2-success" role="status" hidden></div>
+
+            <form id="form-forgot-step2" class="auth-form" novalidate>
+              <div class="auth-otp-group" role="group" aria-label="Six digit verification code">
+                <input type="text" inputmode="numeric" maxlength="1" class="auth-otp-box" data-otp-idx="0" aria-label="Digit 1" required />
+                <input type="text" inputmode="numeric" maxlength="1" class="auth-otp-box" data-otp-idx="1" aria-label="Digit 2" required />
+                <input type="text" inputmode="numeric" maxlength="1" class="auth-otp-box" data-otp-idx="2" aria-label="Digit 3" required />
+                <input type="text" inputmode="numeric" maxlength="1" class="auth-otp-box" data-otp-idx="3" aria-label="Digit 4" required />
+                <input type="text" inputmode="numeric" maxlength="1" class="auth-otp-box" data-otp-idx="4" aria-label="Digit 5" required />
+                <input type="text" inputmode="numeric" maxlength="1" class="auth-otp-box" data-otp-idx="5" aria-label="Digit 6" required />
+              </div>
+
+              <button type="submit" class="auth-primary-btn" id="btn-verify-code">
+                <span>Verify Code</span>
+              </button>
+            </form>
+
+            <div class="auth-switch-bar">
+              <span>Didn't receive the code?</span>
+              <button type="button" class="auth-inline-link" id="btn-resend-code" disabled>
+                Resend Code (<span id="resend-timer">60</span>s)
+              </button>
+            </div>
+          </section>
+
+          <!-- =========================================================
+               SECTION 3 - STEP 3: CHANGE YOUR PASSWORD
+               ========================================================= -->
+          <section id="view-forgot-step3" class="auth-view" aria-labelledby="forgot-step3-heading" hidden>
+            <div class="auth-view-top">
+              <span class="auth-role-badge">Step 3 of 3 &middot; Verified</span>
+            </div>
+
+            <div class="auth-header">
+              <h1 id="forgot-step3-heading" class="auth-title">Create New Password</h1>
+              <p class="auth-subtitle">Choose a strong password that you haven't used before.</p>
+            </div>
+
+            <div class="auth-alert auth-alert-error" id="forgot-step3-error" role="alert" hidden></div>
+            <div class="auth-alert auth-alert-success" id="forgot-step3-success" role="status" hidden></div>
+
+            <form id="form-forgot-step3" class="auth-form" novalidate>
+              <div class="auth-field">
+                <label for="reset-new-password" class="auth-label">New Password</label>
+                <div class="auth-password-wrap">
+                  <input
+                    type="password"
+                    id="reset-new-password"
+                    class="auth-input"
+                    placeholder="Min. 8 characters, with a letter &amp; number"
+                    autocomplete="new-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    class="auth-eye-btn"
+                    data-toggle-password="reset-new-password"
+                    aria-label="Show new password"
+                    aria-pressed="false"
+                  >
+                    <i data-lucide="eye"></i>
+                  </button>
+                </div>
+                <p class="auth-field-error" id="err-reset-new-password" hidden></p>
+              </div>
+
+              <div class="auth-field">
+                <label for="reset-confirm-password" class="auth-label">Re-enter New Password</label>
+                <div class="auth-password-wrap">
+                  <input
+                    type="password"
+                    id="reset-confirm-password"
+                    class="auth-input"
+                    placeholder="Confirm your new password"
+                    autocomplete="new-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    class="auth-eye-btn"
+                    data-toggle-password="reset-confirm-password"
+                    aria-label="Show confirm new password"
+                    aria-pressed="false"
+                  >
+                    <i data-lucide="eye"></i>
+                  </button>
+                </div>
+                <p class="auth-field-error" id="err-reset-confirm-password" hidden></p>
+              </div>
+
+              <button type="submit" class="auth-primary-btn" id="btn-reset-password-submit">
+                <span>Update Password</span>
+              </button>
+            </form>
+          </section>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Terms & Privacy Modal -->
+  <div class="auth-modal-overlay" id="legal-modal" hidden>
+    <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title">
+      <h2 id="legal-modal-title">PUPili Foods Terms &amp; Privacy</h2>
+      <p id="legal-modal-body">
+        PUPili Foods is a student-focused food discovery platform for PUP Sta. Mesa and Pureza. We store only essential account information and encrypted credentials to personalize your saved stalls, ratings, and role permissions.
+      </p>
+      <button type="button" class="auth-primary-btn" id="btn-close-legal">Close</button>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="core.js"></script>
+  <script src="login.js"></script>
+</body>
+</html>

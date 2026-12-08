@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PUPili Foods | Admin Control Center</title>
+  <script>
+  (function(){try{var t=localStorage.getItem('pupili_theme')||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t;if(t==='dark')document.documentElement.style.backgroundColor='#111010';}catch(e){}})();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+  <link rel="stylesheet" href="admin.css" />
+  <!-- Vercel Real-Time Web Analytics Script -->
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <div class="nav-backdrop" id="nav-backdrop"></div>
+  <aside class="sidebar" id="sidebar" aria-label="Primary">
+    <div class="sidebar-top">
+      <div class="brand">
+        <span class="logo-mark">P</span>
+        <div class="brand-text">
+          <span class="brand-name">PUPili <strong>Foods</strong></span>
+          <span class="brand-tag">Pili Mo, Kain Mo</span>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav" aria-label="Main navigation">
+      <a href="dashboard.html" class="nav-item"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
+      <a href="stalls.html" class="nav-item"><i data-lucide="store"></i><span>Stalls</span></a>
+      <a href="categories.html" class="nav-item"><i data-lucide="grid-3x3"></i><span>Categories</span></a>
+      <a href="favorites.html" class="nav-item"><i data-lucide="heart"></i><span>Favorites</span></a>
+      <a href="suggestions.html" class="nav-item"><i data-lucide="lightbulb"></i><span>Suggestions</span></a>
+      <a href="feedbacks.html" class="nav-item"><i data-lucide="message-square"></i><span>Feedbacks</span></a>
+      <a href="account.html" class="nav-item"><i data-lucide="user"></i><span>My Account</span></a>
+      <a href="stall-operator.html" class="nav-item" data-operator-nav hidden><i data-lucide="chef-hat"></i><span>My Stall</span></a>
+      <a href="admin.html" class="nav-item active" aria-current="page" data-admin-nav><i data-lucide="shield"></i><span>Admin</span></a>
+    </nav>
+    <div class="sidebar-bottom">
+      <a href="login.html" class="nav-item"><i data-lucide="log-out"></i><span>Log Out</span></a>
+    </div>
+  </aside>
+
+  <!-- Mobile bottom nav -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a href="dashboard.html" class="mnav-item"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
+    <a href="stalls.html" class="mnav-item"><i data-lucide="store"></i><span>Stalls</span></a>
+    <a href="categories.html" class="mnav-item"><i data-lucide="grid-3x3"></i><span>Categories</span></a>
+    <a href="favorites.html" class="mnav-item"><i data-lucide="heart"></i><span>Faves</span></a>
+    <a href="account.html" class="mnav-item"><i data-lucide="user"></i><span>Account</span></a>
+  </nav>
+
+  <main class="main">
+    <header class="topbar">
+      <button type="button" class="icon-btn only-mobile" id="btn-mobile-menu" aria-label="Open menu"><i data-lucide="menu"></i></button>
+      <div class="topbar-right">
+        <div class="session-box">
+          <i data-lucide="shield-check" class="session-icon"></i>
+          <span id="session-label">Signed in as Admin</span>
+          <select id="role-switch" aria-label="Switch user role">
+            <option value="USER">USER</option>
+            <option value="STAFF">STAFF</option>
+            <option value="ADMIN" selected>ADMIN</option>
+          </select>
+        </div>
+        <a href="account.html" class="user-chip">
+          <span class="avatar" id="topbar-avatar">J</span>
+          <span class="user-chip-name" id="topbar-name">Juan</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Non-Admin Forbidden Notice -->
+    <div id="admin-forbidden-box" class="panel" hidden>
+      <h2>Restricted Area (Admin Only)</h2>
+      <p class="subhead">The Admin Control Center is restricted to the <strong>ADMIN</strong> role. Switch your role to <strong>ADMIN</strong> in the top-right selector to view dashboard metrics, community suggestion approvals, data persistence controls, and automated tests.</p>
+    </div>
+
+    <!-- Admin-Only Control Center Container -->
+    <div id="admin-Verification-suite" class="admin-only-suite">
+      <div class="view-head">
+        <h1>Admin Control Center &amp; System Verification <span class="badge-soft">ADMIN ONLY</span></h1>
+        <p class="subhead">Live campus stall metrics, community suggestion moderation, JSON backup/audit management, and the complete Units 4–10 Verification Suite.</p>
+      </div>
+
+      <!-- ===================== UNIT 9: LIVE CAMPUS STALL METRICS ===================== -->
+      <section class="panel metrics-panel" aria-labelledby="live-metrics-title">
+        <div class="section-row" style="margin-top:0;">
+          <div>
+            <h2 class="section-title small" id="live-metrics-title">Live Campus Stall Metrics <span class="badge-soft">Unit 9</span></h2>
+            <p class="subhead" style="font-size:0.84rem;margin:0;">Derived dynamically from authoritative stall records in <code>localStorage</code> &amp; Cloud Database.</p>
+          </div>
+          <a href="stalls.html" class="btn btn-secondary btn-small"><i data-lucide="sliders"></i> Modify Stalls to Test Live Refresh</a>
+        </div>
+
+        <div class="grid grid-stats" id="kpi-cards-grid" style="margin-top:16px;"></div>
+
+        <div class="metrics-split-grid">
+          <div class="metric-box">
+            <h3>Grouped Summary 1: Stalls by Food Category</h3>
+            <p class="metric-formula">Denominator: Total Stalls (<span id="denom-cat">0</span>)</p>
+            <div id="bars-by-category" class="bar-list"></div>
+          </div>
+          <div class="metric-box">
+            <h3>Grouped Summary 2: Stalls by Campus Location</h3>
+            <p class="metric-formula">Denominator: Total Stalls (<span id="denom-loc">0</span>)</p>
+            <div id="bars-by-location" class="bar-list"></div>
+          </div>
+        </div>
+
+        <details class="verification-details" style="margin-top:20px;">
+          <summary><i data-lucide="check-square"></i> Unit 9 Dashboard Verification Table (Manual Count vs. Program-Calculated)</summary>
+          <div class="table-wrap" style="margin-top:12px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th>Documented Formula / Rule</th>
+                  <th>Manually Counted Expected</th>
+                  <th>Program-Calculated Actual</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-verification-tbody"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+      
+          <!-- ===================== USER & STAFF ACCOUNT MANAGEMENT ===================== -->
+<section class="panel" aria-labelledby="user-mgmt-heading">
+  <div class="explorer-top-row">
+    <div>
+      <h2 id="user-mgmt-heading">User &amp; Staff Account Management <span class="badge-soft" id="users-count-badge">0 Accounts</span></h2>
+      <p class="panel-sub" style="margin-bottom:8px;">Create <strong>Staff Moderator</strong> or <strong>Staff Stall Operator</strong> accounts, assign campus stalls, and manage account access.</p>
+    </div>
+    <button type="button" class="btn btn-primary btn-small" id="btn-toggle-create-user">
+      <i data-lucide="user-plus"></i> Create Staff / User Account
+    </button>
+  </div>
+
+  <!-- Create Account Collapsible Form -->
+  <form id="admin-create-user-form" class="account-budget-box" hidden style="margin:14px 0;padding:16px;border:1px solid var(--border);border-radius:12px;">
+    <h3 style="margin-top:0;">Create New Account</h3>
+    <div class="explorer-controls">
+      <div class="field">
+        <label for="new-user-name">Full Name</label>
+        <input type="text" id="new-user-name" required minlength="2" placeholder="e.g. Maria Santos" />
+      </div>
+      <div class="field">
+        <label for="new-user-username">Username (Required for Staff/Admin)</label>
+        <input type="text" id="new-user-username" placeholder="e.g. maria_operator" />
+      </div>
+      <div class="field">
+        <label for="new-user-email">Email Address</label>
+        <input type="email" id="new-user-email" required placeholder="maria@pup.edu.ph" />
+      </div>
+      <div class="field">
+        <label for="new-user-password">Initial Password</label>
+        <input type="password" id="new-user-password" required minlength="8" placeholder="Min 8 chars, letters + numbers" />
+      </div>
+      <div class="field">
+        <label for="new-user-role">Account Role</label>
+        <select id="new-user-role">
+          <option value="STAFF" selected>STAFF</option>
+          <option value="USER">USER (Student)</option>
+          <option value="ADMIN">ADMIN</option>
+        </select>
+      </div>
+      <div class="field" id="field-new-staff-type">
+        <label for="new-user-staff-type">Staff Account Type</label>
+        <select id="new-user-staff-type">
+          <option value="MODERATOR">Staff Moderator (Reviews &amp; Moderation)</option>
+          <option value="STALL_OPERATOR">Staff Stall Operator (Manages Assigned Stall)</option>
+        </select>
+      </div>
+      <div class="field" id="field-new-assigned-stall" hidden>
+        <label for="new-user-assigned-stall">Assigned Campus Stall</label>
+        <select id="new-user-assigned-stall"></select>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top:12px;">
+      <button type="submit" class="btn btn-primary btn-small"><i data-lucide="check"></i> Create Account</button>
+      <button type="button" class="btn btn-ghost btn-small" id="btn-cancel-create-user">Cancel</button>
+    </div>
+  </form>
+
+  <!-- Filter & Search Bar -->
+  <div class="explorer-controls" style="margin-bottom:12px;">
+    <div class="field search-field-span">
+      <label for="admin-user-search">Search Accounts</label>
+      <input type="search" id="admin-user-search" placeholder="Search by name, email, username, or user ID..." />
+    </div>
+    <div class="field">
+      <label for="admin-user-role-filter">Filter by Role / Type</label>
+      <select id="admin-user-role-filter">
+        <option value="">All Accounts</option>
+        <option value="ADMIN">Admins</option>
+        <option value="MODERATOR">Staff — Moderators</option>
+        <option value="STALL_OPERATOR">Staff — Stall Operators</option>
+        <option value="USER">Students / Users</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name &amp; Username</th>
+          <th>Email</th>
+          <th>Role / Staff Type</th>
+          <th>Assigned Stall</th>
+          <th>Status</th>
+          <th>Admin Actions</th>
+        </tr>
+      </thead>
+      <tbody id="admin-users-tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+      <!-- ===================== COMMUNITY SUGGESTIONS MODERATION QUEUE ===================== -->
+      <section class="panel" aria-labelledby="moderation-heading">
+        <div class="explorer-top-row">
+          <div>
+            <h2 id="moderation-heading">Community Suggestions Moderation Queue <span class="badge-soft" id="pending-sg-badge">0 Pending</span></h2>
+            <p class="panel-sub" style="margin-bottom:8px;">Approve hidden Pureza stalls or campus dishes submitted by PUPians. Approving a <strong>Stall</strong> automatically publishes it to the active stalls directory!</p>
+          </div>
+          <a href="suggestions.html" class="btn btn-secondary btn-small"><i data-lucide="lightbulb"></i> Open Suggestions Page</a>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Category</th>
+                <th>Location</th>
+                <th>Est. Price</th>
+                <th>Submitted</th>
+                <th>Status</th>
+                <th>Admin Action</th>
+              </tr>
+            </thead>
+            <tbody id="admin-suggestions-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===================== UNIT 8: PERSISTENCE, BACKUP & AUDIT TRAIL ===================== -->
+      <section class="panel" aria-labelledby="persistence-heading">
+        <div class="explorer-top-row">
+          <div>
+            <h2 id="persistence-heading">Data Persistence, Backup &amp; Audit Trail <span class="badge-soft">Unit 8</span></h2>
+            <p class="panel-sub" style="margin-bottom:8px;">Envelope key: <code>websys-prototype-v1</code> (Schema v1). Export a backup before resetting or importing external data.</p>
+          </div>
+        </div>
+
+        <div class="persistence-toolbar">
+          <button type="button" class="btn btn-secondary btn-small" id="btn-export-json"><i data-lucide="download"></i> Export JSON</button>
+          <label class="btn btn-secondary btn-small" for="import-json-input" style="cursor:pointer;margin:0;"><i data-lucide="upload"></i> Import JSON</label>
+          <input type="file" id="import-json-input" accept=".json,application/json" hidden />
+          <button type="button" class="btn btn-danger btn-small" id="btn-open-reset-modal"><i data-lucide="trash-2"></i> Reset Data</button>
+          <span style="margin-left:auto;font-size:0.8rem;color:var(--text-muted);" id="storage-status-meta"></span>
+        </div>
+
+        <details class="verification-details">
+          <summary><i data-lucide="history"></i> View System Audit Trail (<span id="audit-count">0</span> entries)</summary>
+          <div class="table-wrap" style="margin-top:12px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Actor</th>
+                  <th>Action</th>
+                  <th>Record ID</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="audit-trail-tbody"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <!-- ===================== SYSTEM VERIFICATION & AUTOMATED TESTS (Units 4–10) ===================== -->
+      <section class="panel test-suite-panel" aria-labelledby="test-heading">
+        <div class="explorer-top-row">
+          <div>
+            <h2 id="test-heading">System Verification &amp; Automated Tests <span class="badge-soft">Units 4–10</span></h2>
+            <p class="panel-sub">Run in-page automated checks for Validation, Pipeline, State Machine Transitions, Role Permissions, Unit 8 Persistence, Unit 9 Metric Verification, and Unit 10 Quality Score <em>Q</em>.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="run-tests-btn">
+            <i data-lucide="play"></i> Run Complete Units 4–10 Suite
+          </button>
+        </div>
+        <div id="test-results"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- ===================== MODALS (Import & Reset) ===================== -->
+<div class="modal-overlay" id="import-confirm-modal" hidden>
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+    <button type="button" class="modal-close" id="btn-close-import-modal" aria-label="Close"><i data-lucide="x"></i></button>
+    <h2 id="import-modal-title">Confirm JSON Import</h2>
+    <p id="import-preview-msg" class="subhead" style="margin-bottom:16px;"></p>
+    <label class="field">
+      <span>Import Mode</span>
+      <select id="import-mode-select">
+        <option value="replace" selected>Replace current stall records</option>
+        <option value="merge">Merge with current stall records (by ID)</option>
+      </select>
+    </label>
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="btn-confirm-import"><i data-lucide="check"></i> Confirm Import</button>
+      <button type="button" class="btn btn-ghost" id="btn-cancel-import">Cancel</button>
+    </div>
+  </section>
+</div>
+
+<div class="modal-overlay" id="reset-confirm-modal" hidden>
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+    <button type="button" class="modal-close" id="btn-close-reset-modal" aria-label="Close"><i data-lucide="x"></i></button>
+    <h2 id="reset-modal-title">Reset All Prototype Data?</h2>
+    <p class="subhead" style="margin-bottom:12px;">
+      This will restore the default campus stalls and clear custom additions.
+      <strong>Recommendation:</strong> Click <em>Export JSON</em> first to save a recovery backup.
+    </p>
+    <label class="field">
+      <span>Type <strong>RESET</strong> below to confirm:</span>
+      <input type="text" id="reset-confirm-input" placeholder="Type RESET" autocomplete="off" />
+    </label>
+    <p class="field-error" id="reset-error-msg"></p>
+    <div class="btn-row">
+      <button type="button" class="btn btn-danger" id="btn-confirm-reset"><i data-lucide="trash-2"></i> Confirm Reset</button>
+      <button type="button" class="btn btn-ghost" id="btn-cancel-reset">Cancel</button>
+    </div>
+  </section>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+<script src="core.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PUPili Foods | Favorites</title>
+  <script>
+  (function(){try{var t=localStorage.getItem('pupili_theme')||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t;if(t==='dark')document.documentElement.style.backgroundColor='#111010';}catch(e){}})();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+  <link rel="stylesheet" href="favorites.css" />
+  <!-- Vercel Real-Time Web Analytics Script -->
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <div class="nav-backdrop" id="nav-backdrop"></div>
+  <aside class="sidebar" id="sidebar" aria-label="Primary">
+    <div class="sidebar-top">
+      <div class="brand">
+        <span class="logo-mark">P</span>
+        <div class="brand-text">
+          <span class="brand-name">PUPili <strong>Foods</strong></span>
+          <span class="brand-tag">Pili Mo, Kain Mo</span>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav" aria-label="Main navigation">
+      <a href="dashboard.html" class="nav-item"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
+      <a href="stalls.html" class="nav-item"><i data-lucide="store"></i><span>Stalls</span></a>
+      <a href="categories.html" class="nav-item"><i data-lucide="grid-3x3"></i><span>Categories</span></a>
+      <a href="favorites.html" class="nav-item active" aria-current="page"><i data-lucide="heart"></i><span>Favorites</span></a>
+      <a href="suggestions.html" class="nav-item"><i data-lucide="lightbulb"></i><span>Suggestions</span></a>
+      <a href="feedbacks.html" class="nav-item"><i data-lucide="message-square"></i><span>Feedbacks</span></a>
+      <a href="account.html" class="nav-item"><i data-lucide="user"></i><span>My Account</span></a>
+      <a href="stall-operator.html" class="nav-item" data-operator-nav hidden><i data-lucide="chef-hat"></i><span>My Stall</span></a>
+      <a href="admin.html" class="nav-item" data-admin-nav><i data-lucide="shield"></i><span>Admin</span></a>
+    </nav>
+    <div class="sidebar-bottom">
+      <a href="login.html" class="nav-item"><i data-lucide="log-out"></i><span>Log Out</span></a>
+    </div>
+  </aside>
+
+  <!-- Mobile bottom nav -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a href="dashboard.html" class="mnav-item"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
+    <a href="stalls.html" class="mnav-item"><i data-lucide="store"></i><span>Stalls</span></a>
+    <a href="categories.html" class="mnav-item"><i data-lucide="grid-3x3"></i><span>Categories</span></a>
+    <a href="favorites.html" class="mnav-item active"><i data-lucide="heart"></i><span>Faves</span></a>
+    <a href="account.html" class="mnav-item"><i data-lucide="user"></i><span>Account</span></a>
+  </nav>
+
+  <main class="main">
+    <header class="topbar">
+      <button type="button" class="icon-btn only-mobile" id="btn-mobile-menu" aria-label="Open menu"><i data-lucide="menu"></i></button>
+      <div class="topbar-right">
+        <div class="session-box">
+          <i data-lucide="shield-check" class="session-icon"></i>
+          <span id="session-label">Signed in as Admin</span>
+          <select id="role-switch" aria-label="Switch user role">
+            <option value="USER">USER</option>
+            <option value="STAFF">STAFF</option>
+            <option value="ADMIN" selected>ADMIN</option>
+          </select>
+        </div>
+        <a href="account.html" class="user-chip">
+          <span class="avatar" id="topbar-avatar">J</span>
+          <span class="user-chip-name" id="topbar-name">Juan</span>
+        </a>
+      </div>
+    </header>
+
+    <div class="view-head">
+      <h1>My Favorites</h1>
+      <p class="subhead">Everything you've bookmarked across campus dishes and Pureza stalls, with a live budget breakdown.</p>
+    </div>
+
+    <div class="favorites-summary-bar">
+      <div class="favorites-metrics">
+        <span class="fav-metric-item">Saved Dishes: <strong id="fav-dishes-count">0</strong></span>
+        <span class="fav-metric-item">Saved Stalls: <strong id="fav-stalls-count">0</strong></span>
+        <span class="fav-metric-item">Avg Saved Dish Price: <strong id="fav-avg-price">₱0</strong></span>
+      </div>
+      <button type="button" class="btn btn-danger btn-small" id="btn-clear-favorites"><i data-lucide="trash-2"></i> Clear All Favorites</button>
+    </div>
+
+    <h2 class="section-title small">My Favorite Foods</h2>
+    <div class="grid grid-foods" id="fav-foods"></div>
+    <p class="empty-state" id="fav-foods-empty" hidden>No favorite foods yet.<br><span>Click the heart icon on any food card on Home or Categories to save it here.</span></p>
+
+    <h2 class="section-title">My Favorite Stalls</h2>
+    <div class="grid grid-stalls" id="fav-stalls"></div>
+    <p class="empty-state" id="fav-stalls-empty" hidden>No favorite stalls yet.<br><span>Click the heart icon on any stall card to bookmark your go-to spots.</span></p>
+  </main>
+</div>
+<div class="toast-container" id="toast-container"></div>
+<script src="core.js"></script>
+<script src="favorites.js"></script>
+</body>
+</html>

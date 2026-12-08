@@ -1,0 +1,29 @@
+@import url("dashboard.css");
+
+
+
+.categories-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+
+.budget-quick-chips {
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.chip.chip-budget {
+  border-color: var(--maroon-tint);
+  background: #fdfafb;
+}
+
+.chip.chip-budget.active {
+  background: var(--maroon);
+  border-color: var(--maroon);
+  color: #fff;
+}

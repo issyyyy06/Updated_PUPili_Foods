@@ -1,0 +1,64 @@
+@import url("dashboard.css");
+
+/* =========================================================
+   PUPili Foods — account.css
+   Styles for Profile Settings, Student Budget Preferences,
+   and Activity History Cards
+   ========================================================= */
+
+.account-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: var(--sp-5);
+  align-items: start;
+}
+
+.account-budget-box {
+  background: #faf9f7;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: var(--sp-4);
+  margin: var(--sp-4) 0;
+}
+
+.account-budget-box h3 {
+  font-size: 0.98rem;
+  margin: 0 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.account-budget-box p {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-bottom: var(--sp-3);
+}
+
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+
+.activity-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 10px 14px;
+  background: #faf9f7;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  font-size: 0.85rem;
+}
+
+.activity-item strong {
+  color: var(--charcoal);
+}
+
+.activity-meta {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}

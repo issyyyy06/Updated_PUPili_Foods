@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PUPili Foods | My Account</title>
+  <script>
+  (function(){try{var t=localStorage.getItem('pupili_theme')||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t;if(t==='dark')document.documentElement.style.backgroundColor='#111010';}catch(e){}})();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+  <link rel="stylesheet" href="account.css" />
+  <!-- Vercel Real-Time Web Analytics Script -->
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <div class="nav-backdrop" id="nav-backdrop"></div>
+  <aside class="sidebar" id="sidebar" aria-label="Primary">
+    <div class="sidebar-top">
+      <div class="brand">
+        <span class="logo-mark">P</span>
+        <div class="brand-text">
+          <span class="brand-name">PUPili <strong>Foods</strong></span>
+          <span class="brand-tag">Pili Mo, Kain Mo</span>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav" aria-label="Main navigation">
+      <a href="dashboard.html" class="nav-item"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
+      <a href="stalls.html" class="nav-item"><i data-lucide="store"></i><span>Stalls</span></a>
+      <a href="categories.html" class="nav-item"><i data-lucide="grid-3x3"></i><span>Categories</span></a>
+      <a href="favorites.html" class="nav-item"><i data-lucide="heart"></i><span>Favorites</span></a>
+      <a href="suggestions.html" class="nav-item"><i data-lucide="lightbulb"></i><span>Suggestions</span></a>
+      <a href="feedbacks.html" class="nav-item"><i data-lucide="message-square"></i><span>Feedbacks</span></a>
+      <a href="account.html" class="nav-item active" aria-current="page"><i data-lucide="user"></i><span>My Account</span></a>
+      <a href="stall-operator.html" class="nav-item" data-operator-nav hidden><i data-lucide="chef-hat"></i><span>My Stall</span></a>
+      <a href="admin.html" class="nav-item" data-admin-nav><i data-lucide="shield"></i><span>Admin</span></a>
+    </nav>
+    <div class="sidebar-bottom">
+      <a href="login.html" class="nav-item" id="btn-sidebar-logout"><i data-lucide="log-out"></i><span>Log Out</span></a>
+    </div>
+  </aside>
+
+  <!-- Mobile bottom nav -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a href="dashboard.html" class="mnav-item"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
+    <a href="stalls.html" class="mnav-item"><i data-lucide="store"></i><span>Stalls</span></a>
+    <a href="categories.html" class="mnav-item"><i data-lucide="grid-3x3"></i><span>Categories</span></a>
+    <a href="favorites.html" class="mnav-item"><i data-lucide="heart"></i><span>Faves</span></a>
+    <a href="account.html" class="mnav-item active"><i data-lucide="user"></i><span>Account</span></a>
+  </nav>
+
+  <main class="main">
+    <header class="topbar">
+      <button type="button" class="icon-btn only-mobile" id="btn-mobile-menu" aria-label="Open menu"><i data-lucide="menu"></i></button>
+      <div class="topbar-right">
+        <div class="session-box">
+          <i data-lucide="shield-check" class="session-icon"></i>
+          <span id="session-label">Signed in as Admin</span>
+          <select id="role-switch" aria-label="Switch user role">
+            <option value="USER">USER</option>
+            <option value="STAFF">STAFF</option>
+            <option value="ADMIN" selected>ADMIN</option>
+          </select>
+        </div>
+        <a href="account.html" class="user-chip">
+          <span class="avatar" id="topbar-avatar">J</span>
+          <span class="user-chip-name" id="topbar-name">Juan</span>
+        </a>
+      </div>
+    </header>
+
+    <div class="view-head">
+      <h1>My Account</h1>
+      <p class="subhead">Manage your PUPian profile, daily meal budget preference, and community contributions.</p>
+    </div>
+
+    <div class="account-grid">
+      <!-- Profile & Preferences Card -->
+      <section class="account-card" aria-labelledby="account-name">
+        <div class="account-top">
+          <span class="avatar large" id="account-avatar">J</span>
+          <div>
+            <div class="detail-title-row" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <h2 id="account-name" style="margin:0;">Juan Dela Cruz</h2>
+              <span class="verify-badge verified" id="account-role-badge">ADMIN</span>
+            </div>
+            <p class="subhead" id="account-email">admin@pup.edu.ph</p>
+            <p class="activity-meta" id="account-userid" style="margin-top:4px;">User ID: u-001</p>
+          </div>
+        </div>
+
+        <div class="account-stats">
+          <div class="stat-pill"><strong id="stat-favorites">0</strong><span>Favorites</span></div>
+          <div class="stat-pill"><strong id="stat-feedback">0</strong><span>Feedbacks</span></div>
+          <div class="stat-pill"><strong id="stat-suggestions">0</strong><span>Suggestions</span></div>
+          <div class="stat-pill"><strong id="stat-affordable">0</strong><span>Stalls in Budget</span></div>
+        </div>
+
+        <form id="profile-prefs-form" class="account-budget-box">
+          <h3><i data-lucide="wallet" style="width:18px;height:18px;color:var(--maroon);"></i> Student Meal &amp; Profile Settings</h3>
+          <p>Set your target meal allowance so PUPili Foods can highlight stalls within your budget across Pureza and campus.</p>
+
+          <label class="field">
+            <span>Display Name</span>
+            <input type="text" id="pref-display-name" required minlength="2" placeholder="Juan Dela Cruz" />
+          </label>
+
+          <label class="field">
+            <span>Preferred Meal Budget Cap (₱)</span>
+            <input type="number" id="pref-budget-cap" min="20" max="1000" step="5" value="65" required />
+          </label>
+
+          <label class="field">
+            <span>Go-To Campus Zone</span>
+            <select id="pref-campus-zone">
+              <option value="">All Campus Zones</option>
+              <option value="Pureza St. Foods">Pureza St. Foods</option>
+              <option value="PUP Lagoon Stalls">PUP Lagoon Stalls</option>
+              <option value="PUP CEA Food Shop">PUP CEA Food Shop</option>
+              <option value="PUP ITech Shops">PUP ITech Shops</option>
+            </select>
+          </label>
+
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary btn-small"><i data-lucide="save"></i> Save Preferences</button>
+            <a href="stalls.html" id="btn-find-budget-stalls" class="btn btn-secondary btn-small"><i data-lucide="search"></i> Browse Stalls in My Budget</a>
+          </div>
+        </form>
+
+        <div class="account-actions">
+          <a href="favorites.html" class="btn btn-secondary"><i data-lucide="heart"></i> My Favorites</a>
+          <a href="suggestions.html" class="btn btn-secondary"><i data-lucide="lightbulb"></i> My Suggestions</a>
+          <a href="stalls.html" class="btn btn-secondary"><i data-lucide="store"></i> Explore Stalls</a>
+          <a href="login.html" class="btn btn-danger" id="btn-logout"><i data-lucide="log-out"></i> Log Out</a>
+        </div>
+      </section>
+
+      <!-- Recent Activity Card -->
+      <section class="account-card" aria-labelledby="recent-activity-heading">
+        <h2 id="recent-activity-heading" class="section-title small">My Recent Community Activity</h2>
+        <p class="subhead" style="font-size:0.86rem;">Your latest submitted suggestions and stall/food ratings.</p>
+
+        <h3 style="font-size:0.92rem;margin-top:16px;">Recent Suggestions</h3>
+        <div id="account-recent-suggestions" class="activity-list"></div>
+
+        <h3 style="font-size:0.92rem;margin-top:20px;">Recent Feedbacks</h3>
+        <div id="account-recent-feedbacks" class="activity-list"></div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="toast-container" id="toast-container"></div>
+<script src="core.js"></script>
+<script src="account.js"></script>
+</body>
+</html>

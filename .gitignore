@@ -1,0 +1,15 @@
+# Environment Variables & Secrets (Never commit to GitHub)
+.env
+.env.local
+.env.*.local
+
+# Vercel & Node Build Artifacts
+.vercel
+node_modules/
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+.vscode/settings.json
+.env.local
+node_modules

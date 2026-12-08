@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PUPili Foods | Stalls &amp; Pureza Map</title>
+  <script>
+  (function(){try{var t=localStorage.getItem('pupili_theme')||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t;if(t==='dark')document.documentElement.style.backgroundColor='#111010';}catch(e){}})();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+  <link rel="stylesheet" href="dashboard.css" />
+  <link rel="stylesheet" href="stalls.css" />
+  <!-- Vercel Real-Time Web Analytics Script -->
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+
+<div class="app-shell">
+  <div class="nav-backdrop" id="nav-backdrop"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar" aria-label="Primary">
+    <div class="sidebar-top">
+      <div class="brand">
+        <span class="logo-mark" aria-hidden="true">P</span>
+        <div class="brand-text">
+          <span class="brand-name">PUPili <strong>Foods</strong></span>
+          <span class="brand-tag">Pili Mo, Kain Mo</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" id="nav-collapse" aria-label="Main navigation">
+      <a href="dashboard.html" class="nav-item"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
+      <a href="stalls.html" class="nav-item active" aria-current="page"><i data-lucide="store"></i><span>Stalls</span></a>
+      <a href="categories.html" class="nav-item"><i data-lucide="grid-3x3"></i><span>Categories</span></a>
+      <a href="favorites.html" class="nav-item"><i data-lucide="heart"></i><span>Favorites</span></a>
+      <a href="suggestions.html" class="nav-item"><i data-lucide="lightbulb"></i><span>Suggestions</span></a>
+      <a href="feedbacks.html" class="nav-item"><i data-lucide="message-square"></i><span>Feedbacks</span></a>
+      <a href="account.html" class="nav-item"><i data-lucide="user"></i><span>My Account</span></a>
+      <a href="stall-operator.html" class="nav-item" data-operator-nav hidden><i data-lucide="chef-hat"></i><span>My Stall</span></a>
+      <a href="admin.html" class="nav-item" data-admin-nav><i data-lucide="shield"></i><span>Admin</span></a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <a href="login.html" class="nav-item"><i data-lucide="log-out"></i><span>Log Out</span></a>
+    </div>
+  </aside>
+
+  <!-- Mobile bottom nav -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a href="dashboard.html" class="mnav-item"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
+    <a href="stalls.html" class="mnav-item active"><i data-lucide="store"></i><span>Stalls</span></a>
+    <a href="categories.html" class="mnav-item"><i data-lucide="grid-3x3"></i><span>Categories</span></a>
+    <a href="favorites.html" class="mnav-item"><i data-lucide="heart"></i><span>Faves</span></a>
+    <a href="account.html" class="mnav-item"><i data-lucide="user"></i><span>Account</span></a>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main content" id="app">
+
+    <header class="topbar">
+      <button type="button" class="icon-btn only-mobile" id="menu-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-collapse">
+        <i data-lucide="menu"></i>
+      </button>
+
+      <div class="page-head-titles">
+        <h1>Explore &amp; Manage PUP Food Stalls</h1>
+        <p class="subhead">Browse, filter, and navigate campus stalls along Pureza St, Lagoon, CEA, and ITech.</p>
+      </div>
+
+      <div class="topbar-right">
+        <div class="session-box">
+          <i data-lucide="shield-check" class="session-icon"></i>
+          <span id="session-label">Signed in as Juan Dela Cruz (ADMIN)</span>
+          <label for="role-switch" class="sr-only">Simulated role</label>
+          <select id="role-switch">
+            <option value="USER">USER</option>
+            <option value="STAFF">STAFF</option>
+            <option value="ADMIN" selected>ADMIN</option>
+          </select>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="btn-open-stall-modal">
+          <i data-lucide="plus"></i> Add a Stall
+        </button>
+      </div>
+    </header>
+
+    <div id="recovery-banner" class="recovery-banner" role="alert" hidden></div>
+    <p class="success-banner" id="success-banner" role="status"></p>
+
+    <!-- Interactive Pureza & Campus Map Box -->
+    <section class="campus-map-box">
+      <h3><i data-lucide="map" style="width:18px;height:18px;color:var(--maroon);"></i> Pureza &amp; PUP Campus Map Guide</h3>
+      <p class="subhead" style="font-size:0.84rem;margin:0;">Click any marker to inspect landmark directions, walking time from gate, and price range.</p>
+      <div id="leaflet-map" aria-label="Campus stalls map"></div>
+    </section>
+
+    <!-- ===================== UNIT 5: BROWSE STALLS EXPLORER ===================== -->
+    <section class="panel explorer-panel" aria-labelledby="explorer-heading">
+      <div class="explorer-top-row">
+        <div>
+          <h2 id="explorer-heading">Browse Stalls</h2>
+          <p class="panel-sub">Search, filter, sort, and page through every listed campus stall.</p>
+        </div>
+        <div class="explorer-top-actions">
+          <button type="button" class="btn btn-secondary btn-small" id="btn-reset-explorer">
+            <i data-lucide="rotate-ccw"></i> Reset Filters
+          </button>
+        </div>
+      </div>
+
+      <div class="category-chips" id="stall-category-chips" aria-label="Quick category filter">
+        <button type="button" class="chip active" data-cat-chip="">All Categories</button>
+        <button type="button" class="chip" data-cat-chip="Rice Meals">Rice Meals</button>
+        <button type="button" class="chip" data-cat-chip="Fast Food">Fast Food</button>
+        <button type="button" class="chip" data-cat-chip="Drinks">Drinks</button>
+        <button type="button" class="chip" data-cat-chip="Desserts">Desserts</button>
+        <button type="button" class="chip" data-cat-chip="Snacks">Snacks</button>
+      </div>
+
+      <div class="explorer-controls">
+        <div class="field search-field-span">
+          <label for="search-input">Search Stalls</label>
+          <div class="search-input-box">
+            <i data-lucide="search"></i>
+            <input type="search" id="search-input" placeholder="Search by stall name, landmark, Pureza street, or description..." />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="filter-category">Category</label>
+          <select id="filter-category">
+            <option value="">All</option>
+            <option>Rice Meals</option>
+            <option>Fast Food</option>
+            <option>Drinks</option>
+            <option>Desserts</option>
+            <option>Snacks</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="filter-location">Campus Zone</label>
+          <select id="filter-location">
+            <option value="">All Zones</option>
+            <option>Pureza St. Foods</option>
+            <option>PUP Lagoon Stalls</option>
+            <option>PUP CEA Food Shop</option>
+            <option>PUP ITech Shops</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="filter-status">Workflow Status</label>
+          <select id="filter-status">
+            <option value="">All Statuses</option>
+            <option>PENDING</option>
+            <option>REVIEW</option>
+            <option>ACTIVE</option>
+            <option>SUSPENDED</option>
+            <option>ARCHIVED</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="filter-min-price">Min Price (₱)</label>
+          <input type="number" id="filter-min-price" min="0" placeholder="0" />
+        </div>
+
+        <div class="field">
+          <label for="filter-max-price">Max Price (₱)</label>
+          <input type="number" id="filter-max-price" min="0" placeholder="1000" />
+        </div>
+
+        <div class="field">
+          <label for="sort-field">Sort By</label>
+          <select id="sort-field">
+            <option value="name">Name</option>
+            <option value="price">Price</option>
+            <option value="rating">Rating</option>
+            <option value="date">Date Added</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="sort-dir">Order</label>
+          <select id="sort-dir">
+            <option value="asc">Ascending</option>
+            <option value="desc">Descending</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="page-size">Stalls per Page</label>
+          <select id="page-size">
+            <option value="5" selected>5 per page</option>
+            <option value="10">10 per page</option>
+            <option value="20">20 per page</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="results-bar">
+        <p class="result-summary" id="result-summary"></p>
+      </div>
+
+      <div class="record-list" id="record-list"></div>
+
+      <div class="pagination-wrap">
+        <nav class="pagination" id="pagination" aria-label="Stall list pages"></nav>
+      </div>
+    </section>
+
+    <!-- ===================== ADMIN-ONLY: SYSTEM VERIFICATION & AUTOMATED TESTS (Units 4–10) ===================== -->
+    <section class="panel test-suite-panel admin-only-suite" id="admin-verification-suite" aria-labelledby="test-heading">
+      <div class="explorer-top-row">
+        <div>
+          <h2 id="test-heading">System Verification &amp; Automated Tests <span class="badge-soft">Admin Only · Units 4–10</span></h2>
+          <p class="panel-sub">Visible exclusively to <strong>ADMIN</strong>. Evaluates Units 4–7, Unit 8 Persistence, Unit 9 Live Dashboard Accuracy, and Unit 10 Integrated QA &amp; Quality Score <em>Q</em>.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="run-tests-btn">
+          <i data-lucide="play"></i> Run Complete Units 4–10 Suite
+        </button>
+      </div>
+      <div id="test-results"></div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ===================== POP-UP MODAL: ADD / EDIT A STALL (Unit 4) ===================== -->
+<div class="modal-overlay" id="stall-form-modal" hidden>
+  <section class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="form-heading">
+    <button type="button" class="modal-close" id="btn-close-stall-modal" aria-label="Close modal">
+      <i data-lucide="x"></i>
+    </button>
+
+    <div class="modal-head">
+      <span class="category-icon"><i data-lucide="store"></i></span>
+      <div>
+        <h2 id="form-heading">Add a Stall</h2>
+        <p class="panel-sub" style="margin:0;">Fields marked with a conditional note only apply in certain cases. Required rules are enforced on submit.</p>
+      </div>
+    </div>
+
+    <div id="error-summary" hidden>
+      <h3>Please fix the following before saving:</h3>
+      <ul id="error-summary-list"></ul>
+    </div>
+
+    <form id="stall-form" novalidate>
+      <input type="hidden" id="editing-id" value="" />
+      <div class="form-grid">
+        <div class="field" id="field-name">
+          <label for="name">Stall Name <span class="hint">(min 5 chars)</span></label>
+          <input type="text" id="name" name="name" placeholder="e.g. Lagoon Grill House" required minlength="5" />
+          <p class="field-error" data-error-for="name"></p>
+        </div>
+
+        <div class="field" id="field-category">
+          <label for="category">Category</label>
+          <select id="category" name="category" required>
+            <option value="">Select a category</option>
+            <option>Rice Meals</option>
+            <option>Fast Food</option>
+            <option>Drinks</option>
+            <option>Desserts</option>
+            <option>Snacks</option>
+          </select>
+          <p class="field-error" data-error-for="category"></p>
+        </div>
+
+        <div class="field" id="field-location">
+          <label for="location">Campus Location</label>
+          <select id="location" name="location" required>
+            <option value="">Select a location</option>
+            <option>PUP Lagoon Stalls</option>
+            <option>PUP CEA Food Shop</option>
+            <option>PUP ITech Shops</option>
+            <option>Pureza St. Foods</option>
+          </select>
+          <p class="field-error" data-error-for="location"></p>
+        </div>
+
+        <div class="field" id="field-avgPrice">
+          <label for="avgPrice">Average Price (PHP) <span class="hint">10–1000</span></label>
+          <input type="number" id="avgPrice" name="avgPrice" placeholder="e.g. 65" required min="10" max="1000" step="1" />
+          <p class="field-error" data-error-for="avgPrice"></p>
+        </div>
+
+        <div class="field" id="field-contactNumber">
+          <label for="contactNumber">Contact Number <span class="hint">e.g. 09171234567</span></label>
+          <input type="tel" id="contactNumber" name="contactNumber" placeholder="09171234567" required pattern="^09\d{9}$" />
+          <p class="field-error" data-error-for="contactNumber"></p>
+        </div>
+
+        <div class="field" id="field-status">
+          <label for="status">Workflow Status <span class="hint">new stalls start PENDING</span></label>
+          <select id="status" name="status">
+            <option value="PENDING" selected>PENDING</option>
+            <option value="REVIEW">REVIEW</option>
+            <option value="ACTIVE">ACTIVE</option>
+            <option value="SUSPENDED">SUSPENDED</option>
+            <option value="ARCHIVED">ARCHIVED</option>
+          </select>
+          <p class="field-error" data-error-for="status"></p>
+        </div>
+
+        <div class="field" id="field-openTime">
+          <label for="openTime">Opening Time</label>
+          <input type="time" id="openTime" name="openTime" required />
+          <p class="field-error" data-error-for="openTime"></p>
+        </div>
+
+        <div class="field" id="field-closeTime">
+          <label for="closeTime">Closing Time</label>
+          <input type="time" id="closeTime" name="closeTime" required />
+          <p class="field-error" data-error-for="closeTime"></p>
+        </div>
+
+        <div class="field span-2" id="field-landmarkDirections">
+          <label for="landmarkDirections">Landmark Directions for Freshmen <span class="hint">e.g. Beside blue print shop along Pureza St</span></label>
+          <input type="text" id="landmarkDirections" name="landmarkDirections" placeholder="e.g. 2nd alley on the right from LRT-2 Pureza South Exit" />
+          <p class="field-error" data-error-for="landmarkDirections"></p>
+        </div>
+
+        <div class="field span-2" id="field-description">
+          <label for="description">Description <span class="hint">min 20 characters</span></label>
+          <textarea id="description" name="description" rows="3" placeholder="Describe specialties, crowd favorites, and exact spot..." required minlength="20"></textarea>
+          <p class="field-error" data-error-for="description"></p>
+        </div>
+
+        <div class="field span-2 conditional" id="field-reasonForSuspension">
+          <label for="reasonForSuspension">Reason for Suspension <span class="hint">required when Status = SUSPENDED</span></label>
+          <textarea id="reasonForSuspension" name="reasonForSuspension" rows="2" placeholder="Provide reason for suspending this stall listing..."></textarea>
+          <p class="field-error" data-error-for="reasonForSuspension"></p>
+        </div>
+
+        <div class="field span-2" id="field-acceptedTerms">
+          <label class="checkbox-row" for="acceptedTerms">
+            <input type="checkbox" id="acceptedTerms" name="acceptedTerms" required />
+            <span>I confirm this listing information is accurate and follows PUPili Foods guidelines.</span>
+          </label>
+          <p class="field-error" data-error-for="acceptedTerms"></p>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="submit-btn"><i data-lucide="check"></i> Save Stall</button>
+        <button type="button" class="btn btn-secondary" id="cancel-edit-btn">Cancel</button>
+      </div>
+    </form>
+  </section>
+</div>
+
+<!-- ===================== POP-UP MODAL: IMPORT JSON PREVIEW & CONFIRM (Unit 8) ===================== -->
+<div class="modal-overlay" id="import-confirm-modal" hidden>
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+    <button type="button" class="modal-close" id="btn-close-import-modal" aria-label="Close"><i data-lucide="x"></i></button>
+    <h2 id="import-modal-title">Confirm JSON Import</h2>
+    <p id="import-preview-msg" class="subhead" style="margin-bottom:16px;"></p>
+    <label class="field">
+      <span>Import Mode</span>
+      <select id="import-mode-select">
+        <option value="replace" selected>Replace current stall records</option>
+        <option value="merge">Merge with current stall records (by ID)</option>
+      </select>
+    </label>
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="btn-confirm-import"><i data-lucide="check"></i> Confirm Import</button>
+      <button type="button" class="btn btn-ghost" id="btn-cancel-import">Cancel</button>
+    </div>
+  </section>
+</div>
+
+<!-- ===================== POP-UP MODAL: TYPED RESET CONFIRMATION (Unit 8) ===================== -->
+<div class="modal-overlay" id="reset-confirm-modal" hidden>
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+    <button type="button" class="modal-close" id="btn-close-reset-modal" aria-label="Close"><i data-lucide="x"></i></button>
+    <h2 id="reset-modal-title">Reset All Prototype Data?</h2>
+    <p class="subhead" style="margin-bottom:12px;">
+      This will restore default campus stalls and clear custom additions.
+      <strong>Recommendation:</strong> Click <em>Export JSON</em> first to save a recovery backup.
+    </p>
+    <label class="field">
+      <span>Type <strong>RESET</strong> below to confirm:</span>
+      <input type="text" id="reset-confirm-input" placeholder="Type RESET" autocomplete="off" />
+    </label>
+    <p class="field-error" id="reset-error-msg"></p>
+    <div class="btn-row">
+      <button type="button" class="btn btn-danger" id="btn-confirm-reset"><i data-lucide="trash-2"></i> Confirm Reset</button>
+      <button type="button" class="btn btn-ghost" id="btn-cancel-reset">Cancel</button>
+    </div>
+  </section>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script src="core.js"></script>
+<script src="stalls.js"></script>
+</body>
+</html>

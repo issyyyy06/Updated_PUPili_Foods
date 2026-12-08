@@ -1,0 +1,38 @@
+@import url("dashboard.css");
+
+/* =========================================================
+   PUPili Foods — favorites.css
+   Styles for Saved Favorites Toolbar & Budget Summary Banner
+   ========================================================= */
+
+.favorites-summary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 14px 20px;
+  margin-bottom: var(--sp-5);
+  box-shadow: var(--shadow-sm);
+}
+
+.favorites-metrics {
+  display: flex;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.fav-metric-item {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.fav-metric-item strong {
+  color: var(--maroon);
+  font-family: var(--font-display);
+  font-size: 1rem;
+}

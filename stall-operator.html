@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PUPili Foods | Stall Operator Dashboard</title>
+  <script>
+  (function(){try{var t=localStorage.getItem('pupili_theme')||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t;if(t==='dark')document.documentElement.style.backgroundColor='#111010';}catch(e){}})();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+  <link rel="stylesheet" href="dashboard.css" />
+  <link rel="stylesheet" href="stalls.css" />
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <div class="nav-backdrop" id="nav-backdrop"></div>
+  <aside class="sidebar" id="sidebar" aria-label="Primary">
+    <div class="sidebar-top">
+      <div class="brand">
+        <span class="logo-mark">P</span>
+        <div class="brand-text">
+          <span class="brand-name">PUPili <strong>Foods</strong></span>
+          <span class="brand-tag">Pili Mo, Kain Mo</span>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav" aria-label="Main navigation">
+      <a href="dashboard.html" class="nav-item"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
+      <a href="stalls.html" class="nav-item"><i data-lucide="store"></i><span>Stalls</span></a>
+      <a href="categories.html" class="nav-item"><i data-lucide="grid-3x3"></i><span>Categories</span></a>
+      <a href="favorites.html" class="nav-item"><i data-lucide="heart"></i><span>Favorites</span></a>
+      <a href="suggestions.html" class="nav-item"><i data-lucide="lightbulb"></i><span>Suggestions</span></a>
+      <a href="feedbacks.html" class="nav-item"><i data-lucide="message-square"></i><span>Feedbacks</span></a>
+      <a href="account.html" class="nav-item"><i data-lucide="user"></i><span>My Account</span></a>
+      <a href="stall-operator.html" class="nav-item active" aria-current="page" data-operator-nav><i data-lucide="chef-hat"></i><span>My Stall</span></a>
+      <a href="admin.html" class="nav-item" data-admin-nav><i data-lucide="shield"></i><span>Admin</span></a>
+    </nav>
+    <div class="sidebar-bottom">
+      <a href="login.html" class="nav-item"><i data-lucide="log-out"></i><span>Log Out</span></a>
+    </div>
+  </aside>
+
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a href="dashboard.html" class="mnav-item"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
+    <a href="stalls.html" class="mnav-item"><i data-lucide="store"></i><span>Stalls</span></a>
+    <a href="stall-operator.html" class="mnav-item active"><i data-lucide="chef-hat"></i><span>My Stall</span></a>
+    <a href="feedbacks.html" class="mnav-item"><i data-lucide="message-square"></i><span>Reviews</span></a>
+    <a href="account.html" class="mnav-item"><i data-lucide="user"></i><span>Account</span></a>
+  </nav>
+
+  <main class="main">
+    <header class="topbar">
+      <button type="button" class="icon-btn only-mobile" id="btn-mobile-menu" aria-label="Open menu"><i data-lucide="menu"></i></button>
+      <div class="topbar-right">
+        <div class="session-box">
+          <select id="role-switch" aria-label="Switch user role">
+            <option value="USER">USER</option>
+            <option value="STAFF">STAFF</option>
+            <option value="ADMIN">ADMIN</option>
+          </select>
+        </div>
+        <a href="account.html" class="user-chip">
+          <span class="avatar" id="topbar-avatar">O</span>
+          <span class="user-chip-name" id="topbar-name">Operator</span>
+        </a>
+      </div>
+    </header>
+
+    <div id="operator-forbidden-box" class="panel" hidden>
+      <h2>Restricted Workspace (Stall Operators Only)</h2>
+      <p class="subhead">This workspace is dedicated to <strong>Staff — Stall Operator</strong> accounts assigned to a campus stall. If you are a Staff Moderator or Student, use the Stalls Directory to browse and review listings.</p>
+      <div class="btn-row" style="margin-top:12px;">
+        <a href="stalls.html" class="btn btn-primary">Go to Stalls Directory</a>
+        <a href="dashboard.html" class="btn btn-secondary">Back to Home</a>
+      </div>
+    </div>
+
+    <div id="operator-workspace" hidden>
+      <div class="view-head">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <h1>Stall Operator Dashboard <span class="badge-soft" id="op-stall-status-badge">ACTIVE</span></h1>
+            <p class="subhead" id="op-subtitle">Manage your stall profile, operating hours, and daily menu items.</p>
+          </div>
+          <div id="op-stall-switcher-wrap" hidden>
+            <label class="field" style="margin:0;">
+              <span>Active Assigned Stall</span>
+              <select id="op-stall-selector"></select>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="grid grid-stats" id="op-kpi-grid" style="margin-bottom:20px;"></div>
+
+      <!-- Stall Profile & Operating Hours Editor -->
+      <section class="panel" aria-labelledby="op-profile-heading">
+        <div class="explorer-top-row">
+          <div>
+            <h2 id="op-profile-heading">Stall Profile &amp; Operating Hours</h2>
+            <p class="panel-sub">Updates save directly to Supabase and appear immediately on the Stalls Directory and Campus Map.</p>
+          </div>
+        </div>
+
+        <form id="op-stall-form">
+          <div class="explorer-controls">
+            <div class="field">
+              <label for="op-name">Stall Name</label>
+              <input type="text" id="op-name" required minlength="2" />
+            </div>
+            <div class="field">
+              <label for="op-category">Primary Category</label>
+              <select id="op-category">
+                <option>Rice Meals</option>
+                <option>Fast Food</option>
+                <option>Drinks</option>
+                <option>Desserts</option>
+                <option>Snacks</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="op-location">Campus Zone</label>
+              <select id="op-location">
+                <option>Pureza St. Foods</option>
+                <option>PUP Lagoon Stalls</option>
+                <option>PUP CEA Food Shop</option>
+                <option>PUP ITech Shops</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="op-price">Average Meal Price (₱)</label>
+              <input type="number" id="op-price" min="10" max="2000" step="1" required />
+            </div>
+            <div class="field">
+              <label for="op-contact">Contact Number</label>
+              <input type="text" id="op-contact" required />
+            </div>
+            <div class="field">
+              <label for="op-open">Opening Time</label>
+              <input type="time" id="op-open" required />
+            </div>
+            <div class="field">
+              <label for="op-close">Closing Time</label>
+              <input type="time" id="op-close" required />
+            </div>
+            <div class="field">
+              <label for="op-walk">Walking Mins from Gate</label>
+              <input type="number" id="op-walk" min="1" max="30" value="3" />
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:12px;">
+            <label for="op-landmark">Freshman Landmark Directions</label>
+            <input type="text" id="op-landmark" placeholder="e.g. Center kiosk inside PUP Lagoon facing the amphitheater" />
+          </div>
+
+          <div class="field" style="margin-top:12px;">
+            <label for="op-desc">Stall Description</label>
+            <textarea id="op-desc" rows="3" required minlength="10"></textarea>
+          </div>
+
+          <div class="btn-row" style="margin-top:14px;">
+            <button type="submit" class="btn btn-primary" id="btn-save-op-stall"><i data-lucide="save"></i> Save Stall Details</button>
+            <button type="button" class="btn btn-secondary" id="btn-preview-public-stall"><i data-lucide="external-link"></i> View Public Stall Card</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Menu Items & Daily Availability Manager -->
+      <section class="panel" aria-labelledby="op-menu-heading">
+        <div class="explorer-top-row">
+          <div>
+            <h2 id="op-menu-heading">Menu Items &amp; Daily Availability</h2>
+            <p class="panel-sub">Add dishes, update prices, or mark sold-out items unavailable in real time.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-small" id="btn-open-add-dish"><i data-lucide="plus"></i> Add Menu Item</button>
+        </div>
+
+        <form id="op-dish-form" class="account-budget-box" hidden style="margin:14px 0;padding:16px;border:1px solid var(--border);border-radius:12px;">
+          <h3 id="op-dish-form-title" style="margin-top:0;">Add New Dish</h3>
+          <input type="hidden" id="op-dish-code" value="" />
+          <div class="explorer-controls">
+            <div class="field">
+              <label for="op-dish-name">Dish Name</label>
+              <input type="text" id="op-dish-name" required minlength="2" placeholder="e.g. Sizzling Chicken Sisig" />
+            </div>
+            <div class="field">
+              <label for="op-dish-category">Category</label>
+              <select id="op-dish-category">
+                <option>Rice Meals</option>
+                <option>Fast Food</option>
+                <option>Drinks</option>
+                <option>Desserts</option>
+                <option>Snacks</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="op-dish-price">Price (₱)</label>
+              <input type="number" id="op-dish-price" min="5" max="2000" step="1" required />
+            </div>
+            <div class="field">
+              <label for="op-dish-avail">Availability</label>
+              <select id="op-dish-avail">
+                <option value="1" selected>Available Today</option>
+                <option value="0">Sold Out / Unavailable</option>
+              </select>
+            </div>
+          </div>
+          <div class="field" style="margin-top:10px;">
+            <label for="op-dish-desc">Dish Description</label>
+            <input type="text" id="op-dish-desc" placeholder="Short description of ingredients & serving size" />
+          </div>
+          <div class="btn-row" style="margin-top:12px;">
+            <button type="submit" class="btn btn-primary btn-small"><i data-lucide="check"></i> Save Dish</button>
+            <button type="button" class="btn btn-ghost btn-small" id="btn-cancel-dish-form">Cancel</button>
+          </div>
+        </form>
+
+        <div class="table-wrap" style="margin-top:12px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Dish Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="op-menu-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Student Reviews for Assigned Stall -->
+      <section class="panel" aria-labelledby="op-reviews-heading">
+        <h2 id="op-reviews-heading">Recent Student Feedback for Your Stall</h2>
+        <div id="op-reviews-list" class="activity-list" style="margin-top:12px;"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+<script src="core.js"></script>
+<script src="stall-operator.js"></script>
+</body>
+</html>

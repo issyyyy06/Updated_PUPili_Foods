@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PUPili Foods | Categories</title>
+  <script>
+  (function(){try{var t=localStorage.getItem('pupili_theme')||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t;if(t==='dark')document.documentElement.style.backgroundColor='#111010';}catch(e){}})();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+  <link rel="stylesheet" href="dashboard.css" />
+  <link rel="stylesheet" href="categories.css" />
+  <!-- Vercel Real-Time Web Analytics Script -->
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <div class="nav-backdrop" id="nav-backdrop"></div>
+  <aside class="sidebar" id="sidebar" aria-label="Primary">
+    <div class="sidebar-top">
+      <div class="brand">
+        <span class="logo-mark">P</span>
+        <div class="brand-text">
+          <span class="brand-name">PUPili <strong>Foods</strong></span>
+          <span class="brand-tag">Pili Mo, Kain Mo</span>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav" aria-label="Main navigation">
+      <a href="dashboard.html" class="nav-item"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
+      <a href="stalls.html" class="nav-item"><i data-lucide="store"></i><span>Stalls</span></a>
+      <a href="categories.html" class="nav-item active" aria-current="page"><i data-lucide="grid-3x3"></i><span>Categories</span></a>
+      <a href="favorites.html" class="nav-item"><i data-lucide="heart"></i><span>Favorites</span></a>
+      <a href="suggestions.html" class="nav-item"><i data-lucide="lightbulb"></i><span>Suggestions</span></a>
+      <a href="feedbacks.html" class="nav-item"><i data-lucide="message-square"></i><span>Feedbacks</span></a>
+      <a href="account.html" class="nav-item"><i data-lucide="user"></i><span>My Account</span></a>
+      <a href="stall-operator.html" class="nav-item" data-operator-nav hidden><i data-lucide="chef-hat"></i><span>My Stall</span></a>
+      <a href="admin.html" class="nav-item" data-admin-nav><i data-lucide="shield"></i><span>Admin</span></a>
+    </nav>
+    <div class="sidebar-bottom">
+      <a href="login.html" class="nav-item"><i data-lucide="log-out"></i><span>Log Out</span></a>
+    </div>
+  </aside>
+
+  <!-- Mobile bottom nav -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a href="dashboard.html" class="mnav-item"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
+    <a href="stalls.html" class="mnav-item"><i data-lucide="store"></i><span>Stalls</span></a>
+    <a href="categories.html" class="mnav-item active"><i data-lucide="grid-3x3"></i><span>Categories</span></a>
+    <a href="favorites.html" class="mnav-item"><i data-lucide="heart"></i><span>Faves</span></a>
+    <a href="account.html" class="mnav-item"><i data-lucide="user"></i><span>Account</span></a>
+  </nav>
+
+  <main class="main">
+    <header class="topbar">
+      <button type="button" class="icon-btn only-mobile" id="btn-mobile-menu" aria-label="Open menu"><i data-lucide="menu"></i></button>
+      <div class="topbar-right">
+        <div class="session-box">
+          <i data-lucide="shield-check" class="session-icon"></i>
+          <span id="session-label">Signed in as Admin</span>
+          <select id="role-switch" aria-label="Switch user role">
+            <option value="USER">USER</option>
+            <option value="STAFF">STAFF</option>
+            <option value="ADMIN" selected>ADMIN</option>
+          </select>
+        </div>
+        <a href="account.html" class="user-chip">
+          <span class="avatar" id="topbar-avatar">J</span>
+          <span class="user-chip-name" id="topbar-name">Juan</span>
+        </a>
+      </div>
+    </header>
+
+    <div class="view-head">
+      <h1>Browse by Category &amp; Student Budget</h1>
+      <p class="subhead">Pick a corner of campus along Pureza, Lagoon, CEA, or ITech, or filter dishes by food type and student budget.</p>
+    </div>
+
+    <h2 class="section-title small">Campus Locations &amp; Pureza Zones</h2>
+    <div class="grid grid-categories" id="category-cards-grid"></div>
+
+    <div class="section-row">
+      <h2 class="section-title">Explore Dishes by Type &amp; Budget</h2>
+      <span class="subhead" id="dishes-count-label" style="font-size:0.86rem;"></span>
+    </div>
+
+    <div class="categories-filter-bar">
+      <div class="category-chips" id="food-type-chips" style="margin-bottom:0;"></div>
+      <div class="budget-quick-chips" id="budget-filter-chips"></div>
+    </div>
+
+    <div class="grid grid-foods" id="category-foods-grid"></div>
+    <p class="empty-state" id="category-foods-empty" hidden>No dishes match this category and budget filter.<br><span>Try selecting "All Budgets" or another dish category above.</span></p>
+  </main>
+</div>
+<div class="toast-container" id="toast-container"></div>
+<script src="core.js"></script>
+<script src="categories.js"></script>
+</body>
+</html>

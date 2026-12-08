@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PUPili Foods | Suggestions</title>
+  <script>
+  (function(){try{var t=localStorage.getItem('pupili_theme')||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t;if(t==='dark')document.documentElement.style.backgroundColor='#111010';}catch(e){}})();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+  <link rel="stylesheet" href="suggestions.css" />
+  <!-- Vercel Real-Time Web Analytics Script -->
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <div class="nav-backdrop" id="nav-backdrop"></div>
+  <aside class="sidebar" id="sidebar" aria-label="Primary">
+    <div class="sidebar-top">
+      <div class="brand">
+        <span class="logo-mark">P</span>
+        <div class="brand-text">
+          <span class="brand-name">PUPili <strong>Foods</strong></span>
+          <span class="brand-tag">Pili Mo, Kain Mo</span>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav" aria-label="Main navigation">
+      <a href="dashboard.html" class="nav-item"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
+      <a href="stalls.html" class="nav-item"><i data-lucide="store"></i><span>Stalls</span></a>
+      <a href="categories.html" class="nav-item"><i data-lucide="grid-3x3"></i><span>Categories</span></a>
+      <a href="favorites.html" class="nav-item"><i data-lucide="heart"></i><span>Favorites</span></a>
+      <a href="suggestions.html" class="nav-item active" aria-current="page"><i data-lucide="lightbulb"></i><span>Suggestions</span></a>
+      <a href="feedbacks.html" class="nav-item"><i data-lucide="message-square"></i><span>Feedbacks</span></a>
+      <a href="account.html" class="nav-item"><i data-lucide="user"></i><span>My Account</span></a>
+      <a href="stall-operator.html" class="nav-item" data-operator-nav hidden><i data-lucide="chef-hat"></i><span>My Stall</span></a>
+      <a href="admin.html" class="nav-item" data-admin-nav><i data-lucide="shield"></i><span>Admin</span></a>
+    </nav>
+    <div class="sidebar-bottom">
+      <a href="login.html" class="nav-item"><i data-lucide="log-out"></i><span>Log Out</span></a>
+    </div>
+  </aside>
+
+  <!-- Mobile bottom nav -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a href="dashboard.html" class="mnav-item"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
+    <a href="stalls.html" class="mnav-item"><i data-lucide="store"></i><span>Stalls</span></a>
+    <a href="categories.html" class="mnav-item"><i data-lucide="grid-3x3"></i><span>Categories</span></a>
+    <a href="favorites.html" class="mnav-item"><i data-lucide="heart"></i><span>Faves</span></a>
+    <a href="account.html" class="mnav-item"><i data-lucide="user"></i><span>Account</span></a>
+  </nav>
+
+  <main class="main">
+    <header class="topbar">
+      <button type="button" class="icon-btn only-mobile" id="btn-mobile-menu" aria-label="Open menu"><i data-lucide="menu"></i></button>
+      <div class="topbar-right">
+        <div class="session-box">
+          <i data-lucide="shield-check" class="session-icon"></i>
+          <span id="session-label">Signed in as Admin</span>
+          <select id="role-switch" aria-label="Switch user role">
+            <option value="USER">USER</option>
+            <option value="STAFF">STAFF</option>
+            <option value="ADMIN" selected>ADMIN</option>
+          </select>
+        </div>
+        <a href="account.html" class="user-chip">
+          <span class="avatar" id="topbar-avatar">J</span>
+          <span class="user-chip-name" id="topbar-name">Juan</span>
+        </a>
+      </div>
+    </header>
+
+    <div class="view-head">
+      <h1>Community Suggestions</h1>
+      <p class="subhead">Know an affordable hidden food stall along Pureza Street or inside campus? Suggest it below so freshmen and fellow PUPians can find it!</p>
+    </div>
+
+    <div class="suggestions-toolbar">
+      <div class="suggest-actions" style="margin-bottom:0;">
+        <button type="button" class="btn btn-primary" id="btn-suggest-stall"><i data-lucide="store"></i> Suggest a Hidden Stall</button>
+        <button type="button" class="btn btn-secondary" id="btn-suggest-food"><i data-lucide="utensils"></i> Suggest a Dish / Food</button>
+      </div>
+
+      <div class="sg-status-chips" id="sg-filter-chips" aria-label="Filter suggestions by status">
+        <button type="button" class="chip active" data-sg-filter="All">All</button>
+        <button type="button" class="chip" data-sg-filter="Pending">Pending</button>
+        <button type="button" class="chip" data-sg-filter="Under Review">Under Review</button>
+        <button type="button" class="chip" data-sg-filter="Approved">Approved</button>
+        <button type="button" class="chip" data-sg-filter="Rejected">Rejected</button>
+      </div>
+    </div>
+
+    <h2 class="section-title">Submitted Community Suggestions</h2>
+    <div class="table-wrap">
+      <table class="data-table" id="suggestions-table">
+        <thead>
+          <tr>
+            <th>Name &amp; Landmark Guide</th>
+            <th>Type</th>
+            <th>Category</th>
+            <th>Campus Zone</th>
+            <th>Est. Price</th>
+            <th>Submitted By</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th id="th-moderation-col">Moderation</th>
+          </tr>
+        </thead>
+        <tbody id="suggestions-tbody"></tbody>
+      </table>
+    </div>
+    <p class="empty-state" id="suggestions-empty" hidden>No suggestions match this filter yet.<br><span>Click "Suggest a Hidden Stall" or "Suggest a Dish" above to submit one!</span></p>
+  </main>
+</div>
+
+<!-- Suggest Food / Stall Modal -->
+<div class="modal-overlay" id="modal-suggest" hidden>
+  <div class="modal">
+    <button type="button" class="modal-close" id="btn-close-suggest" aria-label="Close modal"><i data-lucide="x"></i></button>
+    <h2 id="suggest-modal-title">Suggest a Hidden Stall</h2>
+    <p class="subhead" style="margin-bottom:16px;">Approved stall suggestions are automatically published to the active Stalls directory and campus map!</p>
+    <form id="suggest-form">
+      <label class="field">
+        <span>Stall or Dish Name *</span>
+        <input type="text" id="sg-name" placeholder="e.g. Ate Nena's Sizzling Sisig &amp; Silog" required minlength="3" />
+      </label>
+      <label class="field">
+        <span>Campus Location / Zone *</span>
+        <select id="sg-location" required>
+          <option value="Pureza St. Foods">Pureza St. Foods</option>
+          <option value="PUP Lagoon Stalls">PUP Lagoon Stalls</option>
+          <option value="PUP CEA Food Shop">PUP CEA Food Shop</option>
+          <option value="PUP ITech Shops">PUP ITech Shops</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Category *</span>
+        <select id="sg-category">
+          <option value="Rice Meals">Rice Meals</option>
+          <option value="Fast Food">Fast Food</option>
+          <option value="Drinks">Drinks</option>
+          <option value="Desserts">Desserts</option>
+          <option value="Snacks">Snacks</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Estimated Student Price (₱) *</span>
+        <input type="text" id="sg-price" placeholder="e.g. ₱50" required />
+      </label>
+      <label class="field">
+        <span>Exact Landmark Directions (For Freshmen) *</span>
+        <input type="text" id="sg-landmark" placeholder="e.g. Small alley beside the blue printing shop along Pureza St." required />
+      </label>
+      <label class="field">
+        <span>Why should PUPians try this spot?</span>
+        <textarea id="sg-description" rows="3" placeholder="Share their bestsellers, serving size, or tipid tips..."></textarea>
+      </label>
+      <div class="btn-row">
+        <button type="submit" class="btn btn-primary"><i data-lucide="check"></i> Submit Suggestion</button>
+        <button type="button" class="btn btn-ghost" id="btn-cancel-suggest">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+<script src="core.js"></script>
+<script src="suggestions.js"></script>
+</body>
+</html>

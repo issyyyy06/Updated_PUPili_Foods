@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PUPili Foods | Pili Mo, Kain Mo</title>
+  <meta name="description" content="PUPili Foods — Polytechnic University of the Philippines campus and Pureza Street food stall directory, budget filter, and interactive map." />
+  <link rel="stylesheet" href="dashboard.css" />
+  <!-- Vercel Real-Time Web Analytics Script -->
+<script defer src="/_vercel/insights/script.js"></script>
+  <script>
+    (function () {
+      var loggedIn = localStorage.getItem('isLoggedIn') === 'true';
+      window.location.replace(loggedIn ? 'dashboard.html' : 'login.html');
+    })();
+  </script>
+</head>
+<body style="display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px;">
+  <div>
+    <div class="logo-mark" style="margin:0 auto 12px;width:48px;height:48px;font-size:1.35rem;">P</div>
+    <h1 style="font-size:1.4rem;margin-bottom:6px;">PUPili <span class="accent">Foods</span></h1>
+    <p class="subhead" style="margin-bottom:16px;">Loading your PUPian food &amp; Pureza stall guide...</p>
+    <a href="login.html" class="btn btn-primary">Continue to PUPili Foods</a>
+  </div>
+</body>
+</html>

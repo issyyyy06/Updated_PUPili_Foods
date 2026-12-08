@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "cleanUrls": false,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/auth_api.php", "destination": "/api/auth" },
+    { "source": "/profile_api.php", "destination": "/api/auth" },
+    { "source": "/admin_users_api.php", "destination": "/api/auth" },
+    { "source": "/stalls_api.php", "destination": "/api/stalls" },
+    { "source": "/foods_api.php", "destination": "/api/foods" },
+    { "source": "/suggestions_api.php", "destination": "/api/suggestions" },
+    { "source": "/feedbacks_api.php", "destination": "/api/feedbacks" },
+    { "source": "/announcements_api.php", "destination": "/api/announcements" },
+    { "source": "/config_api.php", "destination": "/api/config" }
+  ]
+}

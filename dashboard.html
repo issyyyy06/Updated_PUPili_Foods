@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PUPili Foods | Dashboard</title>
+  <script>
+  (function(){try{var t=localStorage.getItem('pupili_theme')||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t;if(t==='dark')document.documentElement.style.backgroundColor='#111010';}catch(e){}})();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+  <link rel="stylesheet" href="dashboard.css" />
+  <!-- Vercel Real-Time Web Analytics Script -->
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+
+<div id="app-shell" class="app-shell">
+  <div class="nav-backdrop" id="nav-backdrop"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar" aria-label="Primary">
+    <div class="sidebar-top">
+      <div class="brand">
+        <span class="logo-mark" aria-hidden="true">P</span>
+        <div class="brand-text">
+          <span class="brand-name">PUPili <strong>Foods</strong></span>
+          <span class="brand-tag">Pili Mo, Kain Mo</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Main navigation">
+      <a href="dashboard.html" class="nav-item active" aria-current="page"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
+      <a href="stalls.html" class="nav-item"><i data-lucide="store"></i><span>Stalls</span></a>
+      <a href="categories.html" class="nav-item"><i data-lucide="grid-3x3"></i><span>Categories</span></a>
+      <a href="favorites.html" class="nav-item"><i data-lucide="heart"></i><span>Favorites</span></a>
+      <a href="suggestions.html" class="nav-item"><i data-lucide="lightbulb"></i><span>Suggestions</span></a>
+      <a href="feedbacks.html" class="nav-item"><i data-lucide="message-square"></i><span>Feedbacks</span></a>
+      <a href="account.html" class="nav-item"><i data-lucide="user"></i><span>My Account</span></a>
+      <a href="stall-operator.html" class="nav-item" data-operator-nav hidden><i data-lucide="chef-hat"></i><span>My Stall</span></a>
+      <a href="admin.html" class="nav-item" data-admin-nav><i data-lucide="shield"></i><span>Admin</span></a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <a href="login.html" class="nav-item"><i data-lucide="log-out"></i><span>Log Out</span></a>
+    </div>
+  </aside>
+
+  <!-- Mobile bottom nav -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a href="dashboard.html" class="mnav-item active"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
+    <a href="stalls.html" class="mnav-item"><i data-lucide="store"></i><span>Stalls</span></a>
+    <a href="categories.html" class="mnav-item"><i data-lucide="grid-3x3"></i><span>Categories</span></a>
+    <a href="favorites.html" class="mnav-item"><i data-lucide="heart"></i><span>Faves</span></a>
+    <a href="account.html" class="mnav-item"><i data-lucide="user"></i><span>Account</span></a>
+  </nav>
+
+  <main class="main" id="main-content">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <button type="button" class="icon-btn only-mobile" id="btn-mobile-menu" aria-label="Open menu">
+        <i data-lucide="menu"></i>
+      </button>
+
+      <div class="topbar-right">
+        <div class="session-box">
+          <i data-lucide="shield-check" class="session-icon"></i>
+          <span id="session-label">Signed in as Admin</span>
+          <label for="role-switch" class="sr-only">Simulated role</label>
+          <select id="role-switch" aria-label="Switch user role">
+            <option value="USER">USER</option>
+            <option value="STAFF">STAFF</option>
+            <option value="ADMIN" selected>ADMIN</option>
+          </select>
+        </div>
+
+        <a href="account.html" class="user-chip">
+          <span class="avatar" id="topbar-avatar">J</span>
+          <span class="user-chip-name" id="topbar-name">Juan</span>
+        </a>
+      </div>
+    </header>
+
+    <div id="recovery-banner" class="recovery-banner" role="alert" hidden></div>
+
+    <div class="view-head">
+      <h1>Where to eat around PUP</h1>
+      <p class="subhead">Your freshman &amp; student food guide to Pureza Street, PUP Lagoon, CEA, and ITech.</p>
+    </div>
+
+    <form class="hero-search" id="hero-search-form" role="search">
+      <div class="topbar-search wide">
+        <i data-lucide="search"></i>
+        <input type="search" id="hero-search" placeholder="Search dishes, stalls, or locations" aria-label="Search query" />
+      </div>
+      <button type="submit" class="btn btn-primary"><i data-lucide="search"></i> Search</button>
+      <a href="stalls.html#add-stall" class="btn btn-secondary"><i data-lucide="plus"></i> Add a Stall</a>
+    </form>
+
+    <!-- Freshman Quick Budget & Pureza Finder -->
+    <div class="freshman-quick-bar" aria-label="Freshman quick filters">
+      <span class="freshman-quick-label"><i data-lucide="compass" style="width:16px;height:16px;"></i> Freshman Quick-Find:</span>
+      <a href="stalls.html?maxPrice=50" class="chip"><i data-lucide="coins"></i> Tipid Meals ≤ ₱50</a>
+      <a href="stalls.html?maxPrice=65" class="chip"><i data-lucide="piggy-bank"></i> Sakto Budget ≤ ₱65</a>
+      <a href="stalls.html?location=Pureza+St.+Foods" class="chip"><i data-lucide="map-pin"></i> Pureza St. Stalls</a>
+      <a href="stalls.html?hiddenGem=1" class="chip"><i data-lucide="sparkles"></i> Hidden Gems</a>
+      <a href="suggestions.html" class="chip"><i data-lucide="lightbulb"></i> Suggest a Hidden Spot</a>
+    </div>
+
+    <h2 class="section-title">Explore by Campus Zone</h2>
+    <div class="grid grid-categories" id="category-cards"></div>
+
+    <div class="section-row">
+      <h2 class="section-title">Popular Among PUPians</h2>
+      <a href="categories.html" class="btn btn-ghost">Browse All Dishes <i data-lucide="arrow-right"></i></a>
+    </div>
+    <div class="grid grid-foods" id="popular-foods"></div>
+
+    <div class="section-row">
+      <h2 class="section-title">Featured Campus &amp; Pureza Stalls</h2>
+      <a href="stalls.html" class="btn btn-ghost">Explore All Stalls <i data-lucide="arrow-right"></i></a>
+    </div>
+    <div class="grid grid-stalls" id="featured-stalls"></div>
+
+    <div class="announce-card">
+      <div class="announce-head">
+        <i data-lucide="megaphone"></i>
+        <h3>Announcements <span class="badge-soft">Campus Updates</span></h3>
+      </div>
+      <ul class="announce-list" id="announce-list"></ul>
+    </div>
+
+    <div class="cta-card">
+      <div>
+        <h3>Know a Hidden Food Spot in Pureza?</h3>
+        <p>Help freshmen and fellow PUPians discover affordable meals and hidden stalls around campus.</p>
+      </div>
+      <a href="suggestions.html" class="btn btn-primary"><i data-lucide="lightbulb"></i> Suggest Now</a>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script src="core.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PUPili Foods | Feedbacks</title>
+  <script>
+  (function(){try{var t=localStorage.getItem('pupili_theme')||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t;if(t==='dark')document.documentElement.style.backgroundColor='#111010';}catch(e){}})();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+  <link rel="stylesheet" href="feedbacks.css" />
+  <!-- Vercel Real-Time Web Analytics Script -->
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <div class="nav-backdrop" id="nav-backdrop"></div>
+  <aside class="sidebar" id="sidebar" aria-label="Primary">
+    <div class="sidebar-top">
+      <div class="brand">
+        <span class="logo-mark">P</span>
+        <div class="brand-text">
+          <span class="brand-name">PUPili <strong>Foods</strong></span>
+          <span class="brand-tag">Pili Mo, Kain Mo</span>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav" aria-label="Main navigation">
+      <a href="dashboard.html" class="nav-item"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
+      <a href="stalls.html" class="nav-item"><i data-lucide="store"></i><span>Stalls</span></a>
+      <a href="categories.html" class="nav-item"><i data-lucide="grid-3x3"></i><span>Categories</span></a>
+      <a href="favorites.html" class="nav-item"><i data-lucide="heart"></i><span>Favorites</span></a>
+      <a href="suggestions.html" class="nav-item"><i data-lucide="lightbulb"></i><span>Suggestions</span></a>
+      <a href="feedbacks.html" class="nav-item active" aria-current="page"><i data-lucide="message-square"></i><span>Feedbacks</span></a>
+      <a href="account.html" class="nav-item"><i data-lucide="user"></i><span>My Account</span></a>
+      <a href="stall-operator.html" class="nav-item" data-operator-nav hidden><i data-lucide="chef-hat"></i><span>My Stall</span></a>
+      <a href="admin.html" class="nav-item" data-admin-nav><i data-lucide="shield"></i><span>Admin</span></a>
+    </nav>
+    <div class="sidebar-bottom">
+      <a href="login.html" class="nav-item"><i data-lucide="log-out"></i><span>Log Out</span></a>
+    </div>
+  </aside>
+
+  <!-- Mobile bottom nav -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a href="dashboard.html" class="mnav-item"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
+    <a href="stalls.html" class="mnav-item"><i data-lucide="store"></i><span>Stalls</span></a>
+    <a href="categories.html" class="mnav-item"><i data-lucide="grid-3x3"></i><span>Categories</span></a>
+    <a href="favorites.html" class="mnav-item"><i data-lucide="heart"></i><span>Faves</span></a>
+    <a href="account.html" class="mnav-item"><i data-lucide="user"></i><span>Account</span></a>
+  </nav>
+
+  <main class="main">
+    <header class="topbar">
+      <button type="button" class="icon-btn only-mobile" id="btn-mobile-menu" aria-label="Open menu"><i data-lucide="menu"></i></button>
+      <div class="topbar-right">
+        <div class="session-box">
+          <i data-lucide="shield-check" class="session-icon"></i>
+          <span id="session-label">Signed in as Admin</span>
+          <select id="role-switch" aria-label="Switch user role">
+            <option value="USER">USER</option>
+            <option value="STAFF">STAFF</option>
+            <option value="ADMIN" selected>ADMIN</option>
+          </select>
+        </div>
+        <a href="account.html" class="user-chip">
+          <span class="avatar" id="topbar-avatar">J</span>
+          <span class="user-chip-name" id="topbar-name">Juan</span>
+        </a>
+      </div>
+    </header>
+
+    <div class="view-head">
+      <h1>Feedback &amp; Student Ratings</h1>
+      <p class="subhead">Tell fellow PUPians and freshmen what you really think about Pureza stalls and campus dishes. Your ratings dynamically update stall cards across the app!</p>
+    </div>
+
+    <!-- Community Rating Summary Strip -->
+    <div class="feedback-summary-strip" id="feedback-summary-strip"></div>
+
+    <div class="feedback-form-card">
+      <h2 class="section-title small">Submit Honest Feedback</h2>
+      <form id="feedback-form">
+        <label class="field">
+          <span>Select Stall or Dish</span>
+          <select id="fb-target"></select>
+        </label>
+        <div class="rating-grid">
+          <div class="rating-item"><span>Overall Rating</span><div class="star-input" data-key="overall"></div></div>
+          <div class="rating-item"><span>Food Quality</span><div class="star-input" data-key="quality"></div></div>
+          <div class="rating-item"><span>Price / Student Value</span><div class="star-input" data-key="price"></div></div>
+          <div class="rating-item"><span>Serving Portion</span><div class="star-input" data-key="serving"></div></div>
+          <div class="rating-item"><span>Spot Vibe / Speed</span><div class="star-input" data-key="experience"></div></div>
+        </div>
+        <label class="field">
+          <span>Your Review / Tips for Freshmen</span>
+          <textarea id="fb-comment" rows="3" placeholder="e.g. Best budget meal along Pureza! Ask for extra gravy or go before 12pm to avoid the line..."></textarea>
+        </label>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary" data-post-as="pupian"><i data-lucide="send"></i> Post as PUPian</button>
+          <button type="submit" class="btn btn-secondary" data-post-as="anonymous"><i data-lucide="eye-off"></i> Post Anonymously</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="feedback-filter-row">
+      <h2 class="section-title" style="margin:0;">Recent Community Feedback</h2>
+      <select id="fb-filter-select" aria-label="Filter feedbacks">
+        <option value="all">All Reviews (Stalls &amp; Dishes)</option>
+        <option value="stall">Stall Reviews Only</option>
+        <option value="food">Dish Reviews Only</option>
+      </select>
+    </div>
+    <div class="feedback-list" id="feedback-list"></div>
+  </main>
+</div>
+<div class="toast-container" id="toast-container"></div>
+<script src="core.js"></script>
+<script src="feedbacks.js"></script>
+</body>
+</html>
