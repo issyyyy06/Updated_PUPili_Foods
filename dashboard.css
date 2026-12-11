@@ -2717,4 +2717,10 @@ details.history-log,
     color: #ffffff !important;
     transform: scale(1.06);
   }
+
+  /* Hide topbar hamburger button on mobile since bottom nav already has "More" */
+  #btn-mobile-menu,
+  .topbar .only-mobile.icon-btn {
+    display: none !important;
+  }
 }
