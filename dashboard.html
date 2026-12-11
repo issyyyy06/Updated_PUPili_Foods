@@ -3,151 +3,406 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PUPili Foods | Dashboard</title>
-  <script>
-  (function(){try{var t=localStorage.getItem('pupili_theme')||'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t;if(t==='dark')document.documentElement.style.backgroundColor='#111010';}catch(e){}})();
-  </script>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap">
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
-  <link rel="stylesheet" href="dashboard.css" />
-  <!-- Vercel Real-Time Web Analytics Script -->
-<script defer src="/_vercel/insights/script.js"></script>
+  <title>PUPili Foods | Campus Food Discovery &amp; Dashboard</title>
+  <link rel="icon" type="image/png" href="pupili-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="Dashboard.css" />
 </head>
 <body>
-
-<div id="app-shell" class="app-shell">
-  <div class="nav-backdrop" id="nav-backdrop"></div>
-
-  <!-- Sidebar -->
-  <aside class="sidebar" id="sidebar" aria-label="Primary">
-    <div class="sidebar-top">
-      <a href="dashboard.html" class="mobile-topbar-brand" aria-label="PUPili Foods Home">
-         <span class="logo-mark"><img src="pupili-logo.png" alt="PUPili Foods Logo"></span>
-         <span class="mobile-topbar-brand-text">
+  <!-- Mobile Topbar -->
+  <header class="mobile-topbar">
+    <a href="dashboard.html" class="mobile-topbar-brand" aria-label="PUPili Foods Home">
+      <span class="logo-mark"><img src="pupili-logo.png" alt="PUPili Foods Logo" /></span>
+      <span class="mobile-topbar-brand-text">
         <span class="mobile-topbar-brand-name">PUPili <strong>Foods</strong></span>
         <span class="mobile-topbar-brand-tag">Pili Mo, Kain Mo</span>
-        </span>
-      </a>
-    </div>
-
-    <nav class="sidebar-nav" aria-label="Main navigation">
-      <a href="dashboard.html" class="nav-item active" aria-current="page"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
-      <a href="stalls.html" class="nav-item"><i data-lucide="store"></i><span>Stalls</span></a>
-      <a href="categories.html" class="nav-item"><i data-lucide="grid-3x3"></i><span>Categories</span></a>
-      <a href="favorites.html" class="nav-item"><i data-lucide="heart"></i><span>Favorites</span></a>
-      <a href="suggestions.html" class="nav-item"><i data-lucide="lightbulb"></i><span>Suggestions</span></a>
-      <a href="feedbacks.html" class="nav-item"><i data-lucide="message-square"></i><span>Feedbacks</span></a>
-      <a href="account.html" class="nav-item"><i data-lucide="user"></i><span>My Account</span></a>
-      <a href="stall-operator.html" class="nav-item" data-operator-nav hidden><i data-lucide="chef-hat"></i><span>My Stall</span></a>
-      <a href="admin.html" class="nav-item" data-admin-nav><i data-lucide="shield"></i><span>Admin</span></a>
-    </nav>
-
-    <div class="sidebar-bottom">
-      <a href="login.html" class="nav-item"><i data-lucide="log-out"></i><span>Log Out</span></a>
-    </div>
-  </aside>
-
-  <!-- Mobile & Tablet bottom nav -->
-  <nav class="mobile-nav" aria-label="Mobile navigation">
-    <a href="dashboard.html" class="mnav-item"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
-    <a href="stalls.html" class="mnav-item"><i data-lucide="store"></i><span>Stalls</span></a>
-    <a href="categories.html" class="mnav-item"><i data-lucide="grid-3x3"></i><span>Categories</span></a>
-    <a href="favorites.html" class="mnav-item"><i data-lucide="heart"></i><span>Favorites</span></a>
-    <button type="button" class="mnav-item" data-open-mobile-drawer aria-label="Open full menu">
-      <i data-lucide="menu"></i><span>More</span>
+      </span>
+    </a>
+    <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Navigation" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
     </button>
-  </nav>
+  </header>
 
-  <main class="main" id="main-content">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-    <!-- Topbar -->
-    <header class="topbar">
-      <button type="button" class="icon-btn only-mobile" id="btn-mobile-menu" aria-label="Open menu">
-        <i data-lucide="menu"></i>
-      </button>
-
-      <div class="topbar-right">
-        <div class="session-box">
-          <i data-lucide="shield-check" class="session-icon"></i>
-          <span id="session-label">Signed in as Admin</span>
-          <label for="role-switch" class="sr-only">Simulated role</label>
-          <select id="role-switch" aria-label="Switch user role">
-            <option value="USER">USER</option>
-            <option value="STAFF">STAFF</option>
-            <option value="ADMIN" selected>ADMIN</option>
-          </select>
-        </div>
-
-        <a href="account.html" class="user-chip">
-          <span class="avatar" id="topbar-avatar">J</span>
-          <span class="user-chip-name" id="topbar-name">Juan</span>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <a href="dashboard.html" class="sidebar-brand" aria-label="PUPili Foods Home">
+          <span class="logo-mark"><img src="pupili-logo.png" alt="PUPili Foods Logo" /></span>
+          <div class="brand-copy">
+            <span class="brand-name">PUPili <strong>Foods</strong></span>
+            <span class="brand-tag">Pili Mo, Kain Mo</span>
+          </div>
         </a>
       </div>
-    </header>
 
-    <div id="recovery-banner" class="recovery-banner" role="alert" hidden></div>
+      <nav class="sidebar-nav" aria-label="Main Navigation">
+        <a href="dashboard.html" class="nav-item active" data-section="dashboard">
+          <span class="nav-icon">&#127968;</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="stalls.html" class="nav-item" data-section="stalls">
+          <span class="nav-icon">&#127869;</span>
+          <span>Campus Stalls</span>
+        </a>
+        <a href="#categories" class="nav-item" data-section="categories">
+          <span class="nav-icon">&#128218;</span>
+          <span>Categories</span>
+        </a>
+        <a href="#favorites" class="nav-item" data-section="favorites">
+          <span class="nav-icon">&#10084;</span>
+          <span>Favorites</span>
+        </a>
+        <a href="#suggestions" class="nav-item" data-section="suggestions">
+          <span class="nav-icon">&#128161;</span>
+          <span>Suggestions</span>
+        </a>
+        <a href="#feedbacks" class="nav-item" data-section="feedbacks">
+          <span class="nav-icon">&#128172;</span>
+          <span>Feedbacks</span>
+        </a>
+        <a href="#account" class="nav-item" data-section="account">
+          <span class="nav-icon">&#128100;</span>
+          <span>My Account</span>
+        </a>
+      </nav>
 
-    <div class="view-head">
-      <h1>Where to eat around PUP</h1>
-      <p class="subhead">Your freshman &amp; student food guide to Pureza Street, PUP Lagoon, CEA, and ITech.</p>
-    </div>
-
-    <form class="hero-search" id="hero-search-form" role="search">
-      <div class="topbar-search wide">
-        <i data-lucide="search"></i>
-        <input type="search" id="hero-search" placeholder="Search dishes, stalls, or locations" aria-label="Search query" />
+      <div class="sidebar-footer">
+        <div class="user-pill" id="activeUserPill">
+          <div class="user-avatar">I</div>
+          <div class="user-meta">
+            <span class="user-name" id="sidebarUserName">Iskolar ng Bayan</span>
+            <span class="user-role" id="sidebarUserRole">Regular User</span>
+          </div>
+        </div>
+        <a href="login.html" class="logout-btn" id="logoutBtn">Sign Out</a>
       </div>
-      <button type="submit" class="btn btn-primary"><i data-lucide="search"></i> Search</button>
-      <a href="stalls.html#add-stall" class="btn btn-secondary"><i data-lucide="plus"></i> Add a Stall</a>
-    </form>
+    </aside>
 
-    <!-- Freshman Quick Budget & Pureza Finder -->
-    <div class="freshman-quick-bar" aria-label="Freshman quick filters">
-      <span class="freshman-quick-label"><i data-lucide="compass" style="width:16px;height:16px;"></i> Freshman Quick-Find:</span>
-      <a href="stalls.html?maxPrice=50" class="chip"><i data-lucide="coins"></i> Tipid Meals ≤ ₱50</a>
-      <a href="stalls.html?maxPrice=65" class="chip"><i data-lucide="piggy-bank"></i> Sakto Budget ≤ ₱65</a>
-      <a href="stalls.html?location=Pureza+St.+Foods" class="chip"><i data-lucide="map-pin"></i> Pureza St. Stalls</a>
-      <a href="stalls.html?hiddenGem=1" class="chip"><i data-lucide="sparkles"></i> Hidden Gems</a>
-      <a href="suggestions.html" class="chip"><i data-lucide="lightbulb"></i> Suggest a Hidden Spot</a>
-    </div>
-
-    <h2 class="section-title">Explore by Campus Zone</h2>
-    <div class="grid grid-categories" id="category-cards"></div>
-
-    <div class="section-row">
-      <h2 class="section-title">Popular Among PUPians</h2>
-      <a href="categories.html" class="btn btn-ghost">Browse All Dishes <i data-lucide="arrow-right"></i></a>
-    </div>
-    <div class="grid grid-foods" id="popular-foods"></div>
-
-    <div class="section-row">
-      <h2 class="section-title">Featured Campus &amp; Pureza Stalls</h2>
-      <a href="stalls.html" class="btn btn-ghost">Explore All Stalls <i data-lucide="arrow-right"></i></a>
-    </div>
-    <div class="grid grid-stalls" id="featured-stalls"></div>
-
-    <div class="announce-card">
-      <div class="announce-head">
-        <i data-lucide="megaphone"></i>
-        <h3>Announcements <span class="badge-soft">Campus Updates</span></h3>
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- Top Search & Quick Actions Bar -->
+      <div class="content-topbar">
+        <div class="search-box">
+          <input type="search" id="globalSearchInput" placeholder="Search campus stalls, silog meals, shawarma, milk tea..." aria-label="Search campus food" />
+        </div>
+        <div class="topbar-actions">
+          <span class="campus-badge">PUP Sta. Mesa &bull; Lagoon &amp; Teresa</span>
+          <a href="stalls.html" class="btn-primary">Explore All Stalls</a>
+        </div>
       </div>
-      <ul class="announce-list" id="announce-list"></ul>
-    </div>
 
-    <div class="cta-card">
-      <div>
-        <h3>Know a Hidden Food Spot in Pureza?</h3>
-        <p>Help freshmen and fellow PUPians discover affordable meals and hidden stalls around campus.</p>
+      <!-- Hero Banner -->
+      <section class="hero-card">
+        <div class="hero-text">
+          <span class="hero-kicker">Sintang Paaralan Food Guide</span>
+          <h1>Craving something budget-friendly between classes?</h1>
+          <p>Discover student-rated meals, snacks, and drinks across the PUP Lagoon, Teresa Street, and Pureza.</p>
+          <div class="hero-cta-row">
+            <a href="stalls.html" class="btn-gold">Browse Stalls</a>
+            <button type="button" class="btn-ghost" id="randomPickBtn">Random Kain Pick</button>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-tile">
+            <span class="stat-value" id="totalStallsStat">20+</span>
+            <span class="stat-label">Campus Stalls</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-value">&#8369;35&ndash;95</span>
+            <span class="stat-label">Student Budget</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-value" id="favoritesCountStat">0</span>
+            <span class="stat-label">Saved Favorites</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Categories Strip -->
+      <section class="dashboard-section" id="categories">
+        <div class="section-header">
+          <h2>Browse by Category</h2>
+          <span class="section-sub">Filter quick eats around PUP Sta. Mesa</span>
+        </div>
+        <div class="category-grid" id="categoryGrid">
+          <button type="button" class="category-chip active" data-category="all">All Eats</button>
+          <button type="button" class="category-chip" data-category="Rice Meals">Rice Meals</button>
+          <button type="button" class="category-chip" data-category="Snacks & Street Food">Snacks &amp; Street Food</button>
+          <button type="button" class="category-chip" data-category="Drinks & Milk Tea">Drinks &amp; Milk Tea</button>
+          <button type="button" class="category-chip" data-category="Shawarma & Wraps">Shawarma &amp; Wraps</button>
+          <button type="button" class="category-chip" data-category="Budget Combos">Budget Combos</button>
+        </div>
+      </section>
+
+      <!-- Featured Campus Stalls -->
+      <section class="dashboard-section" id="featuredStalls">
+        <div class="section-header">
+          <h2>Featured Campus Stalls</h2>
+          <a href="stalls.html" class="section-link">View Full Directory &rarr;</a>
+        </div>
+        <div class="stalls-grid" id="stallsGrid">
+          <article class="stall-card" data-category="Rice Meals" data-name="Lagoon Sisig &amp; Silog Express">
+            <div class="stall-badge">PUP Lagoon</div>
+            <h3>Lagoon Sisig &amp; Silog Express</h3>
+            <p class="stall-specialty">Sizzling Pork Sisig, Tapsilog, Longsilog</p>
+            <div class="stall-meta">
+              <span class="price-tag">&#8369;55 &ndash; &#8369;85</span>
+              <span class="rating-tag">&#9733; 4.9</span>
+            </div>
+            <div class="stall-actions">
+              <a href="stalls.html" class="btn-outline">View Menu</a>
+              <button type="button" class="fav-toggle-btn" data-stall="Lagoon Sisig &amp; Silog Express" aria-label="Save to favorites">&#9825;</button>
+            </div>
+          </article>
+
+          <article class="stall-card" data-category="Shawarma & Wraps" data-name="Teresa Street Shawarma House">
+            <div class="stall-badge">Teresa St.</div>
+            <h3>Teresa Street Shawarma House</h3>
+            <p class="stall-specialty">All-Meat Beef Shawarma, Shawarma Rice</p>
+            <div class="stall-meta">
+              <span class="price-tag">&#8369;65 &ndash; &#8369;95</span>
+              <span class="rating-tag">&#9733; 4.8</span>
+            </div>
+            <div class="stall-actions">
+              <a href="stalls.html" class="btn-outline">View Menu</a>
+              <button type="button" class="fav-toggle-btn" data-stall="Teresa Street Shawarma House" aria-label="Save to favorites">&#9825;</button>
+            </div>
+          </article>
+
+          <article class="stall-card" data-category="Snacks & Street Food" data-name="Iskolar Takoyaki &amp; Fries">
+            <div class="stall-badge">PUP Lagoon</div>
+            <h3>Iskolar Takoyaki &amp; Fries</h3>
+            <p class="stall-specialty">Octopus &amp; Crab Takoyaki, Cheese Fries</p>
+            <div class="stall-meta">
+              <span class="price-tag">&#8369;35 &ndash; &#8369;60</span>
+              <span class="rating-tag">&#9733; 4.7</span>
+            </div>
+            <div class="stall-actions">
+              <a href="stalls.html" class="btn-outline">View Menu</a>
+              <button type="button" class="fav-toggle-btn" data-stall="Iskolar Takoyaki &amp; Fries" aria-label="Save to favorites">&#9825;</button>
+            </div>
+          </article>
+
+          <article class="stall-card" data-category="Drinks & Milk Tea" data-name="Maroon Brew &amp; Fruit Tea">
+            <div class="stall-badge">Charlie Del Rosario Bldg.</div>
+            <h3>Maroon Brew &amp; Fruit Tea</h3>
+            <p class="stall-specialty">Okinawa Milk Tea, Iced Caramel Macchiato</p>
+            <div class="stall-meta">
+              <span class="price-tag">&#8369;39 &ndash; &#8369;75</span>
+              <span class="rating-tag">&#9733; 4.8</span>
+            </div>
+            <div class="stall-actions">
+              <a href="stalls.html" class="btn-outline">View Menu</a>
+              <button type="button" class="fav-toggle-btn" data-stall="Maroon Brew &amp; Fruit Tea" aria-label="Save to favorites">&#9825;</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Favorites & Community Suggestions Two-Column Row -->
+      <div class="two-col-grid">
+        <section class="dashboard-section card-panel" id="favorites">
+          <div class="section-header">
+            <h2>My Saved Favorites</h2>
+            <button type="button" class="text-btn" id="clearFavoritesBtn">Clear</button>
+          </div>
+          <ul class="saved-list" id="favoritesList">
+            <li class="empty-state">No favorite stalls saved yet. Click the heart icon on any stall!</li>
+          </ul>
+        </section>
+
+        <section class="dashboard-section card-panel" id="suggestions">
+          <div class="section-header">
+            <h2>Suggest a Campus Stall</h2>
+            <span class="section-sub">Know a hidden gem around PUP?</span>
+          </div>
+          <form id="suggestionForm" class="compact-form">
+            <input type="text" id="suggestStallName" placeholder="Stall or Eatery Name" required />
+            <input type="text" id="suggestLocation" placeholder="Location (e.g., Lagoon Stall #4, Teresa St.)" required />
+            <input type="text" id="suggestSpecialty" placeholder="Must-try food &amp; price range" required />
+            <button type="submit" class="btn-primary">Submit Suggestion</button>
+          </form>
+        </section>
       </div>
-      <a href="suggestions.html" class="btn btn-primary"><i data-lucide="lightbulb"></i> Suggest Now</a>
-    </div>
 
-  </main>
-</div>
+      <!-- Feedbacks & My Account Row -->
+      <div class="two-col-grid">
+        <section class="dashboard-section card-panel" id="feedbacks">
+          <div class="section-header">
+            <h2>Student Feedback</h2>
+            <span class="section-sub">Help fellow Iskolars choose</span>
+          </div>
+          <form id="feedbackForm" class="compact-form">
+            <input type="text" id="feedbackStall" placeholder="Stall Name" required />
+            <select id="feedbackRating" aria-label="Rating">
+              <option value="5">&#9733;&#9733;&#9733;&#9733;&#9733; (5/5) Sulit &amp; Masarap</option>
+              <option value="4">&#9733;&#9733;&#9733;&#9733;&#9734; (4/5) Good Value</option>
+              <option value="3">&#9733;&#9733;&#9733;&#9734;&#9734; (3/5) Sakto Lang</option>
+            </select>
+            <textarea id="feedbackComment" rows="2" placeholder="Share your review..." required></textarea>
+            <button type="submit" class="btn-primary">Post Feedback</button>
+          </form>
+        </section>
 
-<div class="toast-container" id="toast-container"></div>
+        <section class="dashboard-section card-panel" id="account">
+          <div class="section-header">
+            <h2>My Account</h2>
+            <span class="role-badge" id="accountRoleBadge">Student / Regular User</span>
+          </div>
+          <div class="account-details">
+            <p><strong>Display Name:</strong> <span id="accountDisplayName">Iskolar ng Bayan</span></p>
+            <p><strong>Campus:</strong> PUP Sta. Mesa, Manila</p>
+            <p><strong>Saved Stalls:</strong> <span id="accountSavedCount">0</span></p>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
 
-<script src="core.js"></script>
-<script src="dashboard.js"></script>
+  <!-- Toast Notification -->
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const sidebar = document.getElementById('sidebar');
+      const sidebarOverlay = document.getElementById('sidebarOverlay');
+      const toastBanner = document.getElementById('toastBanner');
+
+      function showToast(message) {
+        toastBanner.textContent = message;
+        toastBanner.classList.add('show');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => toastBanner.classList.remove('show'), 2800);
+      }
+
+      if (mobileMenuBtn && sidebar && sidebarOverlay) {
+        mobileMenuBtn.addEventListener('click', () => {
+          const isOpen = sidebar.classList.toggle('open');
+          sidebarOverlay.classList.toggle('active', isOpen);
+          mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
+        });
+        sidebarOverlay.addEventListener('click', () => {
+          sidebar.classList.remove('open');
+          sidebarOverlay.classList.remove('active');
+          mobileMenuBtn.setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      // Category Filter & Search
+      const categoryChips = document.querySelectorAll('.category-chip');
+      const stallCards = document.querySelectorAll('.stall-card');
+      const searchInput = document.getElementById('globalSearchInput');
+      let activeCategory = 'all';
+
+      function filterStalls() {
+        const query = (searchInput?.value || '').trim().toLowerCase();
+        stallCards.forEach((card) => {
+          const cat = card.dataset.category || '';
+          const text = card.textContent.toLowerCase();
+          const matchesCat = activeCategory === 'all' || cat === activeCategory;
+          const matchesQuery = !query || text.includes(query);
+          card.style.display = matchesCat && matchesQuery ? '' : 'none';
+        });
+      }
+
+      categoryChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          categoryChips.forEach((c) => c.classList.remove('active'));
+          chip.classList.add('active');
+          activeCategory = chip.dataset.category;
+          filterStalls();
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener('input', filterStalls);
+      }
+
+      // Favorites Persistence (localStorage)
+      const FAV_KEY = 'pupili_foods_favorites';
+      let favorites = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
+
+      function renderFavorites() {
+        const list = document.getElementById('favoritesList');
+        const statEl = document.getElementById('favoritesCountStat');
+        const accCountEl = document.getElementById('accountSavedCount');
+        if (statEl) statEl.textContent = String(favorites.length);
+        if (accCountEl) accCountEl.textContent = String(favorites.length);
+
+        document.querySelectorAll('.fav-toggle-btn').forEach((btn) => {
+          const saved = favorites.includes(btn.dataset.stall);
+          btn.innerHTML = saved ? '&#9829;' : '&#9825;';
+          btn.classList.toggle('saved', saved);
+        });
+
+        if (!list) return;
+        if (favorites.length === 0) {
+          list.innerHTML = '<li class="empty-state">No favorite stalls saved yet. Click the heart icon on any stall!</li>';
+          return;
+        }
+        list.innerHTML = favorites.map((name) => `<li><span>${name}</span></li>`).join('');
+      }
+
+      document.querySelectorAll('.fav-toggle-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const name = btn.dataset.stall;
+          if (favorites.includes(name)) {
+            favorites = favorites.filter((item) => item !== name);
+            showToast(`Removed "${name}" from favorites.`);
+          } else {
+            favorites.push(name);
+            showToast(`Saved "${name}" to favorites!`);
+          }
+          localStorage.setItem(FAV_KEY, JSON.stringify(favorites));
+          renderFavorites();
+        });
+      });
+
+      const clearFavBtn = document.getElementById('clearFavoritesBtn');
+      if (clearFavBtn) {
+        clearFavBtn.addEventListener('click', () => {
+          favorites = [];
+          localStorage.setItem(FAV_KEY, '[]');
+          renderFavorites();
+          showToast('Cleared saved favorites.');
+        });
+      }
+
+      // Random Pick Button
+      const randomPickBtn = document.getElementById('randomPickBtn');
+      if (randomPickBtn) {
+        randomPickBtn.addEventListener('click', () => {
+          const names = Array.from(stallCards).map((c) => c.dataset.name);
+          const pick = names[Math.floor(Math.random() * names.length)];
+          showToast(`Pili Mo, Kain Mo Pick: ${pick}!`);
+        });
+      }
+
+      // Suggestion & Feedback Forms
+      document.getElementById('suggestionForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const stall = document.getElementById('suggestStallName').value.trim();
+        e.target.reset();
+        showToast(`Thanks! Suggestion for "${stall}" submitted.`);
+      });
+
+      document.getElementById('feedbackForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const stall = document.getElementById('feedbackStall').value.trim();
+        e.target.reset();
+        showToast(`Feedback posted for "${stall}"!`);
+      });
+
+      renderFavorites();
+    })();
+  </script>
 </body>
 </html>

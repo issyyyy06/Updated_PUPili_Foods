@@ -14,21 +14,18 @@
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
-  <!-- Mobile Topbar -->
-  <header class="mobile-topbar">
-    <a href="dashboard.html" class="mobile-topbar-brand" aria-label="PUPili Foods Home">
-      <span class="logo-mark"><img src="pupili-logo.png" alt="PUPili Foods Logo" /></span>
-      <span class="mobile-topbar-brand-text">
-        <span class="mobile-topbar-brand-name">PUPili <strong>Foods</strong></span>
-        <span class="mobile-topbar-brand-tag">Pili Mo, Kain Mo</span>
-      </span>
-    </a>
-    <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Navigation" aria-expanded="false">
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
-  </header>
+<div class="app-shell">
+  <div class="nav-backdrop" id="nav-backdrop"></div>
+  <aside class="sidebar" id="sidebar" aria-label="Primary">
+    <div class="sidebar-top">
+      <div class="brand">
+        <span class="logo-mark">P</span>
+        <div class="brand-text">
+          <span class="brand-name">PUPili <strong>Foods</strong></span>
+          <span class="brand-tag">Pili Mo, Kain Mo</span>
+        </div>
+      </div>
+    </div>
     <nav class="sidebar-nav" aria-label="Main navigation">
       <a href="dashboard.html" class="nav-item"><i data-lucide="layout-dashboard"></i><span>Home</span></a>
       <a href="stalls.html" class="nav-item"><i data-lucide="store"></i><span>Stalls</span></a>
