@@ -717,6 +717,13 @@
     { id: 'pureza', locationParam: 'Pureza St. Foods', icon: 'map-pin', name: 'Pureza St. Foods', desc: 'Explore student-favorite food stalls and hidden alleys along Pureza Street.' }
   ];
 
+  function seedRecords() {
+    return [];
+  }
+
+  const FOODS = [];
+
+  const SEED_FEEDBACK = [];
 
   let ANNOUNCEMENTS = [
     "Student Meal Budget Personalization: Save your Preferred Meal Budget Cap and Go-To Campus Zone in My Account.",
