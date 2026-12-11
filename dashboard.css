@@ -2374,10 +2374,19 @@ html[data-theme="dark"] .sidebar {
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
+.mobile-topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  color: inherit;
+}
+
 .logo-mark {
-  width: 40px;
-  height: 40px;
-  background: linear-gradient(135deg, #8b1e2f 0%, #5e1622 100%);
+  width: 42px;
+  height: 42px;
+  background: #ffffff;
+  border: 1.5px solid #d98a26;
   color: #ffffff;
   border-radius: 11px;
   display: inline-flex;
@@ -2386,8 +2395,48 @@ html[data-theme="dark"] .sidebar {
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1.15rem;
+  padding: 2px;
+  overflow: hidden;
   box-shadow: 0 4px 12px rgba(124, 31, 45, 0.35);
   flex-shrink: 0;
+  transition: transform 0.22s var(--ease-bubble), box-shadow 0.22s var(--ease-bubble);
+}
+
+.logo-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.mobile-topbar-brand:hover .logo-mark,
+.brand:hover .logo-mark {
+  transform: scale(1.06);
+  box-shadow: 0 6px 16px rgba(217, 138, 38, 0.38);
+}
+
+.mobile-topbar-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.mobile-topbar-brand-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: #ffffff;
+  font-size: 1rem;
+}
+
+.mobile-topbar-brand-name strong {
+  color: #e8a5ad;
+  font-weight: 700;
+}
+
+.mobile-topbar-brand-tag {
+  font-size: 0.7rem;
+  color: #918d99;
+  margin-top: 2px;
 }
 
 .sidebar-nav {
