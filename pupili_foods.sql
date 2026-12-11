@@ -52,42 +52,6 @@ CREATE TABLE IF NOT EXISTS `stalls` (
   UNIQUE KEY `uniq_stall_name_location` (`name`, `location`)
 ) ENGINE=InnoDB;
 
-INSERT INTO `stalls`
-(`id`, `name`, `category`, `location`, `avg_price`, `contact_number`, `open_time`, `close_time`, `landmark_directions`, `walking_mins`, `is_hidden_gem`, `latitude`, `longitude`, `status`, `description`, `reason_for_suspension`, `owner_id`, `date_added`, `history_json`)
-VALUES
-(1, 'Sisig Rice Bowl', 'Rice Meals', 'PUP Lagoon Stalls', 65.00, '09171234567', '07:00', '19:00', 'Center kiosk inside PUP Lagoon, facing the amphitheater.', 2, 0, 14.5979000, 121.0108000, 'ACTIVE',
- 'Sizzling sisig served over steamed rice, a lunchtime favorite near the lagoon.', '', 'u-001', '2026-06-01',
- '[{"timestamp":"2026-06-01T08:00:00.000Z","from":null,"to":"ACTIVE","action":"Seeded"}]'),
-
-(2, 'David\'s Wings & Cafe', 'Fast Food', 'Pureza St. Foods', 120.00, '09181234567', '10:00', '21:00', '2nd side street on the right walking from LRT-2 Pureza South Exit, beside the blue printing shop.', 5, 1, 14.6015000, 121.0052000, 'ACTIVE',
- 'Crispy wings and brewed coffee in one cozy hidden stall along Pureza Street.', '', 'u-002', '2026-06-05',
- '[{"timestamp":"2026-06-05T08:00:00.000Z","from":null,"to":"ACTIVE","action":"Seeded"}]'),
-
-(3, 'Milk Tea Express', 'Drinks', 'PUP CEA Food Shop', 55.00, '09191234567', '08:00', '18:00', 'Right across the CEA Main Gate along Pureza extension.', 3, 0, 14.5998000, 121.0061000, 'PENDING',
- 'Quick-serve milk tea and fruit teas for students rushing between classes.', '', 'u-001', '2026-06-10',
- '[{"timestamp":"2026-06-10T08:00:00.000Z","from":null,"to":"PENDING","action":"Seeded"}]'),
-
-(4, 'Halo-Halo Haven', 'Desserts', 'PUP Lagoon Stalls', 45.00, '09201234567', '09:00', '18:00', 'North corner of PUP Lagoon near the Mabini Shrine walkway.', 3, 1, 14.5983000, 121.0112000, 'REVIEW',
- 'A colorful halo-halo stop with daily-made ube jam and leche flan toppings.', '', 'u-003', '2026-06-12',
- '[{"timestamp":"2026-06-12T08:00:00.000Z","from":null,"to":"PENDING","action":"Seeded"},{"timestamp":"2026-06-13T08:00:00.000Z","from":"PENDING","to":"REVIEW","action":"Submitted for review"}]'),
-
-(5, 'Burger Stop', 'Fast Food', 'PUP ITech Shops', 85.00, '09211234567', '10:00', '20:00', 'Directly outside the ITech gate along Anonas / Pureza corner.', 4, 0, 14.5991000, 121.0074000, 'ACTIVE',
- 'Classic and specialty burgers grilled to order right outside ITech.', '', 'u-002', '2026-06-15',
- '[{"timestamp":"2026-06-15T08:00:00.000Z","from":null,"to":"ACTIVE","action":"Seeded"}]'),
-
-(6, 'Iced Coffee Corner', 'Drinks', 'PUP ITech Shops', 40.00, '09221234567', '07:00', '17:00', 'Tucked beside the computer parts shop near ITech building.', 4, 1, 14.5994000, 121.0071000, 'SUSPENDED',
- 'Affordable iced coffee and cold brew for early morning ITech classes.', 'Health permit renewal pending with the campus office.', 'u-001', '2026-06-18',
- '[{"timestamp":"2026-06-18T08:00:00.000Z","from":null,"to":"ACTIVE","action":"Seeded"},{"timestamp":"2026-06-19T08:00:00.000Z","from":"ACTIVE","to":"SUSPENDED","action":"Suspended for permit renewal"}]'),
-
-(7, 'Lomi House', 'Rice Meals', 'PUP CEA Food Shop', 60.00, '09231234567', '07:00', '16:00', 'Small eatery alley behind CEA building, look for the yellow tarp.', 5, 1, 14.6002000, 121.0058000, 'ARCHIVED',
- 'Hearty lomi noodle bowls, a long-time CEA staple since last semester.', '', 'u-003', '2026-05-20',
- '[{"timestamp":"2026-05-20T08:00:00.000Z","from":null,"to":"ACTIVE","action":"Seeded"},{"timestamp":"2026-06-25T08:00:00.000Z","from":"ACTIVE","to":"ARCHIVED","action":"Closed for the term"}]'),
-
-(8, 'Fruit Shake Bar', 'Drinks', 'Pureza St. Foods', 50.00, '09241234567', '08:00', '19:00', 'Along Pureza Street walking toward Teresa, opposite the pharmacy.', 3, 1, 14.6009000, 121.0055000, 'ACTIVE',
- 'Fresh fruit shakes blended to order, a refreshing stop along Pureza Street.', '', 'u-002', '2026-06-20',
- '[{"timestamp":"2026-06-20T08:00:00.000Z","from":null,"to":"ACTIVE","action":"Seeded"}]')
-ON DUPLICATE KEY UPDATE `avg_price` = VALUES(`avg_price`);
-
 -- -------------------------------------------------------------------------
 -- 3. FOODS TABLE
 -- -------------------------------------------------------------------------
@@ -106,25 +70,6 @@ CREATE TABLE IF NOT EXISTS `foods` (
   `description` TEXT DEFAULT NULL,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
-
-INSERT INTO `foods` (`food_code`, `stall_id`, `name`, `category`, `price`, `rating`, `is_popular`, `is_available`, `image_url`, `images_json`, `description`) VALUES
-('fd01', 1, 'Sizzling Pork Sisig Rice', 'Rice Meals', 65.00, 4.8, 1, 1, '', '[]', 'Sizzling chopped pork sisig topped with calamansi, chili, and egg over steamed white rice.'),
-('fd08', 1, 'Lagoon Isaw Skewers (6pcs)', 'Snacks', 30.00, 4.5, 1, 1, '', '[]', 'Char-grilled chicken & pork skewers basted in sweet-savory glaze with spiced vinegar.'),
-('fd11', 1, 'Crispy Tofu Sisig Bowl', 'Rice Meals', 55.00, 4.6, 0, 1, '', '[]', 'Golden crispy tofu cubes tossed in creamy pepper sisig dressing served over hot rice.'),
-('fd02', 2, 'Honey Garlic Glazed Wings', 'Fast Food', 120.00, 4.9, 1, 1, '', '[]', '4-piece double-fried chicken wings glazed in honey garlic butter sauce with steamed rice.'),
-('fd12', 2, 'Yangnyeom Spicy Wings', 'Fast Food', 125.00, 4.7, 1, 1, '', '[]', 'Korean-style sweet and spicy gochujang glazed chicken wings topped with toasted sesame.'),
-('fd05', 3, 'Okinawa Brown Sugar Milk Tea', 'Drinks', 55.00, 4.4, 1, 1, '', '[]', 'Roasted brown-sugar milk tea with warm chewy tapioca pearls and cream cheese foam.'),
-('fd13', 3, 'Lychee Green Tea Cooler', 'Drinks', 50.00, 4.5, 0, 1, '', '[]', 'Jasmine green tea infused with sweet lychee syrup and coconut jelly.'),
-('fd07', 4, 'Special Ube Halo-Halo', 'Desserts', 45.00, 4.6, 1, 1, '', '[]', 'Shaved ice dessert loaded with house-made ube halaya, leche flan, saba, and nata.'),
-('fd14', 4, 'Creamy Mais Con Yelo', 'Desserts', 40.00, 4.5, 0, 1, '', '[]', 'Sweet whole kernel corn layered with crushed ice, evaporated milk, and cornflakes.'),
-('fd06', 5, 'Quarter Pound Cheese Burger', 'Fast Food', 85.00, 4.6, 1, 1, '', '[]', 'Flame-grilled beef patty with melted cheddar, crisp lettuce, tomato, and house burger sauce.'),
-('fd15', 5, 'Cheesy Bacon Fries Overload', 'Snacks', 65.00, 4.4, 0, 1, '', '[]', 'Crispy crinkle-cut fries drizzled with warm cheddar cheese sauce and smoky bacon bits.'),
-('fd04', 6, 'Iced Caramel Macchiato', 'Drinks', 45.00, 4.5, 1, 1, '', '[]', 'Smooth cold brew espresso layered with milk and rich buttery caramel drizzle.'),
-('fd10', 6, 'Iced Spanish Latte', 'Drinks', 40.00, 4.6, 0, 1, '', '[]', 'Bold espresso shaken with sweetened condensed milk and fresh milk over ice.'),
-('fd09', 7, 'Batangas Lomi Overload', 'Rice Meals', 60.00, 4.5, 0, 0, '', '[]', 'Thick egg noodles in rich savory broth topped with chicharon, kikiam, meatballs, and egg.'),
-('fd03', 8, 'Mango Graham Shake', 'Drinks', 50.00, 4.7, 1, 1, '', '[]', 'Fresh Carabao mango shake topped with crushed graham crackers, pearls, and caramel.'),
-('fd16', 8, 'Avocado Graham Shake', 'Drinks', 55.00, 4.6, 1, 1, '', '[]', 'Creamy blended avocado shake layered with sweet milk and crunchy graham streusel.')
-ON DUPLICATE KEY UPDATE `name` = VALUES(`name`);
 
 -- -------------------------------------------------------------------------
 -- 4. SUGGESTIONS TABLE

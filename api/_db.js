@@ -274,69 +274,6 @@ async function ensureSchema() {
     );
   }
 
-  // Seed initial 8 campus stalls if empty
-  const stallCountRes = await db.query('SELECT COUNT(*)::int AS cnt FROM stalls');
-  if (stallCountRes.rows[0].cnt === 0) {
-    const seedStalls = [
-      ['Sisig Rice Bowl', 'Rice Meals', 'PUP Lagoon Stalls', 65, '09171234567', '07:00', '19:00', 'Center kiosk inside PUP Lagoon, facing the amphitheater.', 2, 0, 14.5979, 121.0108, 'ACTIVE', 'Sizzling sisig served over steamed rice, a lunchtime favorite near the lagoon.', '', 'u-001', '2026-06-01', '[{"timestamp":"2026-06-01T08:00:00.000Z","from":null,"to":"ACTIVE","action":"Seeded"}]'],
-      ["David's Wings & Cafe", 'Fast Food', 'Pureza St. Foods', 120, '09181234567', '10:00', '21:00', '2nd side street on the right walking from LRT-2 Pureza South Exit, beside the blue printing shop.', 5, 1, 14.6015, 121.0052, 'ACTIVE', 'Crispy wings and brewed coffee in one cozy hidden stall along Pureza Street.', '', 'u-002', '2026-06-05', '[{"timestamp":"2026-06-05T08:00:00.000Z","from":null,"to":"ACTIVE","action":"Seeded"}]'],
-      ['Milk Tea Express', 'Drinks', 'PUP CEA Food Shop', 55, '09191234567', '08:00', '18:00', 'Right across the CEA Main Gate along Pureza extension.', 3, 0, 14.5998, 121.0061, 'PENDING', 'Quick-serve milk tea and fruit teas for students rushing between classes.', '', 'u-001', '2026-06-10', '[{"timestamp":"2026-06-10T08:00:00.000Z","from":null,"to":"PENDING","action":"Seeded"}]'],
-      ['Halo-Halo Haven', 'Desserts', 'PUP Lagoon Stalls', 45, '09201234567', '09:00', '18:00', 'North corner of PUP Lagoon near the Mabini Shrine walkway.', 3, 1, 14.5983, 121.0112, 'REVIEW', 'A colorful halo-halo stop with daily-made ube jam and leche flan toppings.', '', 'u-003', '2026-06-12', '[{"timestamp":"2026-06-12T08:00:00.000Z","from":null,"to":"PENDING","action":"Seeded"},{"timestamp":"2026-06-13T08:00:00.000Z","from":"PENDING","to":"REVIEW","action":"Submitted for review"}]'],
-      ['Burger Stop', 'Fast Food', 'PUP ITech Shops', 85, '09211234567', '10:00', '20:00', 'Directly outside the ITech gate along Anonas / Pureza corner.', 4, 0, 14.5991, 121.0074, 'ACTIVE', 'Classic and specialty burgers grilled to order right outside ITech.', '', 'u-002', '2026-06-15', '[{"timestamp":"2026-06-15T08:00:00.000Z","from":null,"to":"ACTIVE","action":"Seeded"}]'],
-      ['Iced Coffee Corner', 'Drinks', 'PUP ITech Shops', 40, '09221234567', '07:00', '17:00', 'Tucked beside the computer parts shop near ITech building.', 4, 1, 14.5994, 121.0071, 'SUSPENDED', 'Affordable iced coffee and cold brew for early morning ITech classes.', 'Health permit renewal pending with the campus office.', 'u-001', '2026-06-18', '[{"timestamp":"2026-06-18T08:00:00.000Z","from":null,"to":"ACTIVE","action":"Seeded"},{"timestamp":"2026-06-19T08:00:00.000Z","from":"ACTIVE","to":"SUSPENDED","action":"Suspended for permit renewal"}]'],
-      ['Lomi House', 'Rice Meals', 'PUP CEA Food Shop', 60, '09231234567', '07:00', '16:00', 'Small eatery alley behind CEA building, look for the yellow tarp.', 5, 1, 14.6002, 121.0058, 'ARCHIVED', 'Hearty lomi noodle bowls, a long-time CEA staple since last semester.', '', 'u-003', '2026-05-20', '[{"timestamp":"2026-05-20T08:00:00.000Z","from":null,"to":"ACTIVE","action":"Seeded"},{"timestamp":"2026-06-25T08:00:00.000Z","from":"ACTIVE","to":"ARCHIVED","action":"Closed for the term"}]'],
-      ['Fruit Shake Bar', 'Drinks', 'Pureza St. Foods', 50, '09241234567', '08:00', '19:00', 'Along Pureza Street walking toward Teresa, opposite the pharmacy.', 3, 1, 14.6009, 121.0055, 'ACTIVE', 'Fresh fruit shakes blended to order, a refreshing stop along Pureza Street.', '', 'u-002', '2026-06-20', '[{"timestamp":"2026-06-20T08:00:00.000Z","from":null,"to":"ACTIVE","action":"Seeded"}]']
-    ];
-
-    for (const s of seedStalls) {
-      await db.query(
-        `INSERT INTO stalls
-          (name, category, location, avg_price, contact_number, open_time, close_time, landmark_directions, walking_mins, is_hidden_gem, latitude, longitude, status, description, reason_for_suspension, owner_id, date_added, history_json)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)
-         ON CONFLICT (name, location) DO NOTHING`,
-        s
-      );
-    }
-  }
-
-  // Seed initial 16 campus dishes if not yet seeded
-  const seedFoodsCheck = await db.query("SELECT 1 FROM audit_logs WHERE action = 'SEED_FOODS' LIMIT 1");
-  const foodCountRes = await db.query('SELECT COUNT(*)::int AS cnt FROM foods');
-  if (seedFoodsCheck.rows.length === 0 || foodCountRes.rows[0].cnt === 0) {
-    const seedFoods = [
-      ['fd01', 1, 'Sizzling Pork Sisig Rice', 'Rice Meals', 65, 4.8, 1, 1, 'Sizzling chopped pork sisig topped with calamansi, chili, and egg over steamed white rice.'],
-      ['fd08', 1, 'Lagoon Isaw Skewers (6pcs)', 'Snacks', 30, 4.5, 1, 1, 'Char-grilled chicken & pork skewers basted in sweet-savory glaze with spiced vinegar.'],
-      ['fd11', 1, 'Crispy Tofu Sisig Bowl', 'Rice Meals', 55, 4.6, 0, 1, 'Golden crispy tofu cubes tossed in creamy pepper sisig dressing served over hot rice.'],
-      ['fd02', 2, 'Honey Garlic Glazed Wings', 'Fast Food', 120, 4.9, 1, 1, '4-piece double-fried chicken wings glazed in honey garlic butter sauce with steamed rice.'],
-      ['fd12', 2, 'Yangnyeom Spicy Wings', 'Fast Food', 125, 4.7, 1, 1, 'Korean-style sweet and spicy gochujang glazed chicken wings topped with toasted sesame.'],
-      ['fd05', 3, 'Okinawa Brown Sugar Milk Tea', 'Drinks', 55, 4.4, 1, 1, 'Roasted brown-sugar milk tea with warm chewy tapioca pearls and cream cheese foam.'],
-      ['fd13', 3, 'Lychee Green Tea Cooler', 'Drinks', 50, 4.5, 0, 1, 'Jasmine green tea infused with sweet lychee syrup and coconut jelly.'],
-      ['fd07', 4, 'Special Ube Halo-Halo', 'Desserts', 45, 4.6, 1, 1, 'Shaved ice dessert loaded with house-made ube halaya, leche flan, saba, and nata.'],
-      ['fd14', 4, 'Creamy Mais Con Yelo', 'Desserts', 40, 4.5, 0, 1, 'Sweet whole kernel corn layered with crushed ice, evaporated milk, and cornflakes.'],
-      ['fd06', 5, 'Quarter Pound Cheese Burger', 'Fast Food', 85, 4.6, 1, 1, 'Flame-grilled beef patty with melted cheddar, crisp lettuce, tomato, and house burger sauce.'],
-      ['fd15', 5, 'Cheesy Bacon Fries Overload', 'Snacks', 65, 4.4, 0, 1, 'Crispy crinkle-cut fries drizzled with warm cheddar cheese sauce and smoky bacon bits.'],
-      ['fd04', 6, 'Iced Caramel Macchiato', 'Drinks', 45, 4.5, 1, 1, 'Smooth cold brew espresso layered with milk and rich buttery caramel drizzle.'],
-      ['fd10', 6, 'Iced Spanish Latte', 'Drinks', 40, 4.6, 0, 1, 'Bold espresso shaken with sweetened condensed milk and fresh milk over ice.'],
-      ['fd09', 7, 'Batangas Lomi Overload', 'Rice Meals', 60, 4.5, 0, 0, 'Thick egg noodles in rich savory broth topped with chicharon, kikiam, meatballs, and egg.'],
-      ['fd03', 8, 'Mango Graham Shake', 'Drinks', 50, 4.7, 1, 1, 'Fresh Carabao mango shake topped with crushed graham crackers, pearls, and caramel.'],
-      ['fd16', 8, 'Avocado Graham Shake', 'Drinks', 55, 4.6, 1, 1, 'Creamy blended avocado shake layered with sweet milk and crunchy graham streusel.']
-    ];
-    for (const f of seedFoods) {
-      await db.query(
-        `INSERT INTO foods (food_code, stall_id, name, category, price, rating, is_popular, is_available, image_url, images_json, description, updated_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, '', '[]', $9, NOW())
-         ON CONFLICT (food_code) DO NOTHING`,
-        f
-      );
-    }
-    if (seedFoodsCheck.rows.length === 0) {
-      await db.query(
-        `INSERT INTO audit_logs (timestamp_iso, actor, action, record_id, details)
-         VALUES ($1, 'System', 'SEED_FOODS', 'ALL', 'Seeded default 16 campus dishes in PostgreSQL.')`,
-        [new Date().toISOString()]
-      );
-    }
-  }
 
   // Seed initial announcements if empty
   const annCountRes = await db.query('SELECT COUNT(*)::int AS cnt FROM announcements');
@@ -344,7 +281,6 @@ async function ensureSchema() {
     await db.query(`
       INSERT INTO announcements (title, content, status, created_by, created_by_code, published_at)
       VALUES
-        ('Pureza & Campus Map Guide Live', 'Use the interactive Google Map and 360° Street View on the Stalls page to inspect walking directions from the gate before heading out.', 'PUBLISHED', 'Juan Dela Cruz (ADMIN)', 'u-001', NOW()),
         ('Student Meal Budget Personalization', 'Set your Preferred Meal Budget Cap and Go-To Campus Zone in My Account to filter dishes and stalls tailored to your daily allowance.', 'PUBLISHED', 'Juan Dela Cruz (ADMIN)', 'u-001', NOW() - INTERVAL '1 day'),
         ('Separate Dish & Stall Ratings', 'Click View Stall or View Food on any card to rate individual menu items separately from overall stall service.', 'PUBLISHED', 'Juan Dela Cruz (ADMIN)', 'u-001', NOW() - INTERVAL '2 days')
     `);
