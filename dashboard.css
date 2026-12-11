@@ -1196,7 +1196,6 @@ img {
 .stall-media .status-pill,
 .record-media .status-badge {
   z-index: 20;
-  transform:;
 }
 
 #fav-stalls .media-3d-preview,
@@ -2287,4 +2286,435 @@ html[data-theme="dark"] .photo-mgr-item {
   object-fit: cover;
   border: 1px solid var(--border);
   flex-shrink: 0;
+}
+/* =========================================================
+   PUPili Foods — Modern UI/UX, Hover Bubble Navigation &
+   Unified Light/Dark Theme Tokens (Override Block)
+   ========================================================= */
+:root,
+html[data-theme="light"] {
+  --maroon: #7c1f2d;
+  --maroon-dark: #5e1622;
+  --maroon-light: #a53b4a;
+  --maroon-tint: #f7e8ea;
+  --charcoal: #1e1c22;
+  --charcoal-soft: #2b2831;
+  --bg: #f6f4f1;
+  --bg-subtle: #faf9f7;
+  --bg-input: #fdfdfc;
+  --surface: #ffffff;
+  --text: #1f1d24;
+  --text-muted: #67636e;
+  --text-faint: #9793a0;
+  --border: #e6e2dc;
+  --green: #2f7d4e;
+  --green-tint: #e8f4ec;
+  --orange: #c96a24;
+  --orange-tint: #faf0e5;
+  --blue: #346299;
+  --blue-tint: #e9f0f8;
+  --red: #b0403c;
+  --red-tint: #fbeceb;
+  --ease-bubble: cubic-bezier(0.22, 1, 0.36, 1);
+  --sidebar-w: 260px;
+}
+
+html[data-theme="dark"] {
+  --maroon: #9e1b1b;
+  --maroon-dark: #7f1515;
+  --maroon-light: #f87171;
+  --maroon-tint: rgba(158, 27, 27, 0.22);
+  --charcoal: #161414;
+  --charcoal-soft: #242120;
+  --bg: #111010;
+  --bg-subtle: #1f1c1b;
+  --bg-input: #141211;
+  --surface: #1a1817;
+  --text: #f5f3f0;
+  --text-muted: #b5aea8;
+  --text-faint: #847d77;
+  --border: #2e2a28;
+  --green: #4ade80;
+  --green-tint: rgba(22, 101, 52, 0.26);
+  --orange: #fb923c;
+  --orange-tint: rgba(194, 65, 12, 0.24);
+  --blue: #60a5fa;
+  --blue-tint: rgba(30, 64, 175, 0.26);
+  --red: #f87171;
+  --red-tint: rgba(153, 27, 27, 0.26);
+}
+
+/* =========================================================
+   Sidebar & Floating Hover Bubble Navigation
+   ========================================================= */
+.sidebar {
+  width: var(--sidebar-w);
+  background: linear-gradient(180deg, #221f26 0%, #19171c 100%);
+  color: #cfccd6;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 14px;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  transition: transform 0.28s var(--ease-bubble), background-color 0.25s ease;
+  z-index: 60;
+}
+
+html[data-theme="dark"] .sidebar {
+  background: linear-gradient(180deg, #181615 0%, #121010 100%) !important;
+  border-right-color: #2e2a28 !important;
+}
+
+.sidebar-top {
+  padding: 2px 8px 22px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.logo-mark {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, #8b1e2f 0%, #5e1622 100%);
+  color: #ffffff;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.15rem;
+  box-shadow: 0 4px 12px rgba(124, 31, 45, 0.35);
+  flex-shrink: 0;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  padding: 8px 0;
+}
+
+/* Floating Bubble Pill Navigation Items */
+.nav-item {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: transparent;
+  border: none;
+  color: #c2becb;
+  padding: 11px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: left;
+  font-weight: 500;
+  font-size: 0.92rem;
+  width: 100%;
+  text-decoration: none;
+  transition:
+    color 0.22s var(--ease-bubble),
+    transform 0.22s var(--ease-bubble),
+    box-shadow 0.25s var(--ease-bubble);
+}
+
+/* Floating Hover Bubble Layer */
+.nav-item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  opacity: 0;
+  transform: scale(0.94);
+  transition:
+    opacity 0.22s var(--ease-bubble),
+    transform 0.24s var(--ease-bubble),
+    background 0.22s ease;
+  z-index: -1;
+}
+
+.nav-item svg,
+.nav-item i {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: #9e99aa;
+  transition:
+    transform 0.24s var(--ease-bubble),
+    color 0.22s ease;
+}
+
+/* Hover State — Subtle Floating Bubble Lift */
+.nav-item:hover:not(.active):not([aria-current="page"]) {
+  color: #ffffff;
+  transform: translateX(4px);
+}
+
+.nav-item:hover:not(.active):not([aria-current="page"])::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.nav-item:hover:not(.active):not([aria-current="page"]) svg,
+.nav-item:hover:not(.active):not([aria-current="page"]) i {
+  color: #f3a6b0;
+  transform: scale(1.1);
+}
+
+/* Active State — PUP Maroon/Crimson Pill */
+.nav-item.active,
+.nav-item[aria-current="page"] {
+  background: linear-gradient(135deg, #882131 0%, #681724 100%);
+  color: #ffffff !important;
+  font-weight: 600;
+  box-shadow:
+    0 6px 16px -4px rgba(136, 33, 49, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.nav-item.active::before,
+.nav-item[aria-current="page"]::before {
+  opacity: 0;
+}
+
+.nav-item.active svg,
+.nav-item.active i,
+.nav-item[aria-current="page"] svg,
+.nav-item[aria-current="page"] i {
+  color: #ffffff !important;
+  transform: scale(1.06);
+}
+
+/* Log Out Hover Bubble (Subtle Crimson Tint) */
+.sidebar-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 12px;
+  margin-top: 8px;
+}
+
+.sidebar-bottom .nav-item:hover::before {
+  background: rgba(220, 38, 38, 0.18);
+  border-color: rgba(248, 113, 113, 0.26);
+}
+
+.sidebar-bottom .nav-item:hover svg,
+.sidebar-bottom .nav-item:hover i {
+  color: #fca5a5;
+}
+
+/* =========================================================
+   Topbar, Chips & Interactive Surfaces
+   ========================================================= */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+}
+
+.chip {
+  position: relative;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition:
+    transform 0.2s var(--ease-bubble),
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
+.chip:hover:not(.active) {
+  border-color: var(--maroon);
+  color: var(--maroon);
+  background: var(--maroon-tint);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(124, 31, 45, 0.1);
+}
+
+.chip.active {
+  background: var(--maroon);
+  border-color: var(--maroon);
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(124, 31, 45, 0.25);
+}
+
+.user-chip,
+.icon-btn,
+.btn {
+  transition:
+    transform 0.2s var(--ease-bubble),
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.user-chip:hover,
+.icon-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--maroon);
+}
+
+/* Theme-Aware Subtle Boxes (Replaces Hardcoded #faf9f7) */
+.campus-map-box,
+.explorer-controls,
+.account-budget-box,
+.activity-item,
+.admin-summary-pill,
+.feedback-subrating-pill,
+.kpi-card .kpi-rule,
+.metric-box,
+.verification-details,
+.persistence-toolbar,
+.defense-card,
+details.history-log,
+.data-table th {
+  background-color: var(--bg-subtle) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+}
+
+.search-input-box,
+.field input,
+.field select,
+.field textarea,
+.record-actions select {
+  background-color: var(--bg-input) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+}
+
+/* =========================================================
+   Responsive Navigation: Desktop (PC), Tablet & Mobile
+   ========================================================= */
+
+/* Tablet Landscape / Small Desktop (901px – 1024px) */
+@media (min-width: 901px) and (max-width: 1024px) {
+  :root {
+    --sidebar-w: 224px;
+  }
+  .sidebar {
+    padding: 18px 10px;
+  }
+  .nav-item {
+    padding: 10px 12px;
+    font-size: 0.88rem;
+  }
+  .main {
+    padding: 20px 22px 48px;
+  }
+}
+
+/* Tablet Portrait & Mobile (<= 900px) */
+@media (max-width: 900px) {
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: min(280px, 82vw);
+    transform: translateX(-105%);
+    box-shadow: 16px 0 40px rgba(0, 0, 0, 0.35);
+    z-index: 1250;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  /* Theme-Adaptive Frosted Bottom Navigation Bar */
+  .mobile-nav {
+    display: flex !important;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -6px 24px rgba(28, 25, 23, 0.08);
+    justify-content: space-around;
+    align-items: center;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    z-index: 1150;
+  }
+
+  html[data-theme="dark"] .mobile-nav {
+    background: rgba(24, 22, 21, 0.95);
+    border-top-color: #2e2a28;
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45);
+  }
+
+  .mnav-item {
+    position: relative;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-family: inherit;
+    font-size: 0.66rem;
+    font-weight: 600;
+    padding: 6px 10px;
+    min-width: 54px;
+    cursor: pointer;
+    border-radius: 12px;
+    text-decoration: none;
+    transition:
+      background-color 0.2s var(--ease-bubble),
+      color 0.2s ease,
+      transform 0.2s var(--ease-bubble);
+  }
+
+  .mnav-item svg,
+  .mnav-item i {
+    width: 19px;
+    height: 19px;
+    transition: transform 0.2s var(--ease-bubble);
+  }
+
+  .mnav-item:hover:not(.active) {
+    background: var(--maroon-tint);
+    color: var(--maroon);
+    transform: translateY(-2px);
+  }
+
+  .mnav-item.active {
+    background: var(--maroon);
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(124, 31, 45, 0.32);
+  }
+
+  .mnav-item.active svg,
+  .mnav-item.active i {
+    color: #ffffff !important;
+    transform: scale(1.06);
+  }
 }

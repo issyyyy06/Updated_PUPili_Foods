@@ -206,7 +206,7 @@
           opacity: 0;
         }
         #nav-backdrop.visible, .nav-backdrop.visible { pointer-events: auto; opacity: 1; }
-        .main-content, .main-area, .content-area, .page-content, main {
+        .main-content, .main-area, .content-area, .page-content, main:not(.auth-main) {
           display: block !important;
           visibility: visible !important;
           opacity: 1 !important;
@@ -3788,17 +3788,26 @@
       });
     }
 
-    const menuBtn = document.getElementById('btn-mobile-menu') || document.getElementById('menu-toggle');
+    const menuBtns = document.querySelectorAll('#btn-mobile-menu, #menu-toggle, [data-open-mobile-drawer]');
     const sidebar = document.getElementById('sidebar');
     const backdrop = document.getElementById('nav-backdrop');
-    if (menuBtn && sidebar && !menuBtn.dataset.wired) {
-      menuBtn.dataset.wired = '1';
+    if (menuBtns.length && sidebar) {
       const setOpen = (open) => {
         sidebar.classList.toggle('open', open);
         if (backdrop) backdrop.classList.toggle('visible', open);
       };
-      menuBtn.addEventListener('click', () => setOpen(!sidebar.classList.contains('open')));
-      if (backdrop) backdrop.addEventListener('click', () => setOpen(false));
+      menuBtns.forEach(btn => {
+        if (btn.dataset.wired) return;
+        btn.dataset.wired = '1';
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          setOpen(!sidebar.classList.contains('open'));
+        });
+      });
+      if (backdrop && !backdrop.dataset.wired) {
+        backdrop.dataset.wired = '1';
+        backdrop.addEventListener('click', () => setOpen(false));
+      }
     }
 
     // Clear per-user local caches on logout so accounts never bleed into each other
