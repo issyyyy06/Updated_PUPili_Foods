@@ -795,14 +795,12 @@ html[data-theme="dark"] .pagination button:hover:not([disabled]) {
 /* ============================================================
    Responsive Breakpoints (Desktop, Tablet & Mobile)
    ============================================================ */
-@media (max-width: 1024px) {
-  .record-list {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-    gap: var(--sp-3);
-  }
+.record-list {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 285px), 1fr));
+  gap: var(--sp-4);
 }
 
-@media (max-width: 768px) {
+@media (min-width: 641px) and (max-width: 1024px) {
   .panel {
     padding: var(--sp-4);
   }
@@ -817,25 +815,32 @@ html[data-theme="dark"] .pagination button:hover:not([disabled]) {
   }
 
   .record-list {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-  }
-
-  .record-media {
-    height: 185px;
-  }
-}
-
-@media (max-width: 540px) {
-  .explorer-controls {
-    grid-template-columns: 1fr;
-  }
-
-  .record-list {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-3);
   }
 
   .record-media {
     height: 180px;
+  }
+}
+
+@media (max-width: 640px) {
+  .panel {
+    padding: var(--sp-4);
+  }
+
+  .explorer-controls {
+    grid-template-columns: 1fr;
+    padding: var(--sp-3);
+  }
+
+  .record-list {
+    grid-template-columns: 1fr;
+    gap: var(--sp-3);
+  }
+
+  .record-media {
+    height: 185px;
   }
 
   .card-see-more-btn {

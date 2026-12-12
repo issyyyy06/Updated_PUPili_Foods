@@ -2374,10 +2374,19 @@ html[data-theme="dark"] .sidebar {
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
+.mobile-topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  color: inherit;
+}
+
 .logo-mark {
-  width: 40px;
-  height: 40px;
-  background: linear-gradient(135deg, #8b1e2f 0%, #5e1622 100%);
+  width: 42px;
+  height: 42px;
+  background: #ffffff;
+  border: 1.5px solid #d98a26;
   color: #ffffff;
   border-radius: 11px;
   display: inline-flex;
@@ -2386,8 +2395,48 @@ html[data-theme="dark"] .sidebar {
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1.15rem;
+  padding: 2px;
+  overflow: hidden;
   box-shadow: 0 4px 12px rgba(124, 31, 45, 0.35);
   flex-shrink: 0;
+  transition: transform 0.22s var(--ease-bubble), box-shadow 0.22s var(--ease-bubble);
+}
+
+.logo-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.mobile-topbar-brand:hover .logo-mark,
+.brand:hover .logo-mark {
+  transform: scale(1.06);
+  box-shadow: 0 6px 16px rgba(217, 138, 38, 0.38);
+}
+
+.mobile-topbar-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.mobile-topbar-brand-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: #ffffff;
+  font-size: 1rem;
+}
+
+.mobile-topbar-brand-name strong {
+  color: #e8a5ad;
+  font-weight: 700;
+}
+
+.mobile-topbar-brand-tag {
+  font-size: 0.7rem;
+  color: #918d99;
+  margin-top: 2px;
 }
 
 .sidebar-nav {
@@ -2726,77 +2775,261 @@ details.history-log,
 }
 
 /* =========================================================
-   PUPili Foods Custom Emblem Logo & Mobile Topbar Brand
+   UNIFIED RESPONSIVE STALL & FOOD GRID SYSTEM
+   Consistent sizing & alignment across Dashboard, Categories,
+   Favorites, and Stalls on PC, Tablet, and Mobile
    ========================================================= */
-.logo-mark {
-  background: transparent !important;
-  box-shadow: 0 4px 12px rgba(124, 31, 45, 0.28);
-  padding: 0;
-  overflow: hidden;
-  border-radius: 11px;
+
+/* 1. Unified Grid Tracks (PC Desktop: > 1024px) */
+.grid,
+.grid-foods,
+.grid-stalls,
+.grid-categories,
+#fav-stalls,
+#fav-foods,
+#cat-foods-grid,
+#cat-stalls-grid,
+#dashboard-foods,
+#dashboard-stalls,
+#recommended-foods,
+#recommended-stalls,
+.record-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 285px), 1fr));
+  gap: var(--sp-4);
+  align-items: stretch;
+  justify-content: stretch;
 }
 
-.logo-mark img {
+/* 2. Unified Card Shell & Equal Height Stretching */
+.card,
+.food-card,
+.stall-card,
+.category-card,
+.record-row,
+.record-row.uniform-listing-card,
+#fav-stalls .stall-card,
+#fav-foods .food-card {
   width: 100%;
+  max-width: 100% !important;
   height: 100%;
-  object-fit: cover;
-  display: block;
-  border-radius: inherit;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
-.mobile-topbar-brand {
-  display: none;
+.food-card:hover,
+.stall-card:hover,
+.category-card:hover,
+.record-row:hover {
+  border-color: rgba(124, 31, 45, 0.38);
+  box-shadow: var(--shadow-md);
 }
 
-@media (max-width: 900px) {
-  .mobile-topbar-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    text-decoration: none;
-    color: var(--text);
-    flex-shrink: 0;
+/* 3. Consistent Media Aspect / Height across all views */
+.food-media,
+.stall-media,
+.record-media,
+#fav-stalls .stall-media,
+#fav-foods .food-media {
+  position: relative;
+  width: 100%;
+  height: 195px !important;
+  flex-shrink: 0;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+}
+
+.food-media .heart-btn,
+.stall-media .heart-btn,
+.record-media .heart-btn,
+#fav-stalls .heart-btn,
+#fav-foods .heart-btn {
+  width: 34px;
+  height: 34px;
+  top: 10px;
+  right: 10px;
+}
+
+.food-media .heart-btn svg,
+.stall-media .heart-btn svg,
+.record-media .heart-btn svg,
+#fav-stalls .heart-btn svg,
+#fav-foods .heart-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* 4. Consistent Card Body Spacing & Bottom-Aligned Actions */
+.food-body,
+.stall-body,
+.record-body,
+#fav-stalls .stall-body,
+#fav-foods .food-body {
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.food-name,
+.stall-name,
+.record-row h3,
+#fav-stalls .stall-name,
+#fav-foods .food-name {
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.32;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.food-meta,
+.stall-meta-row,
+.record-meta,
+#fav-stalls .stall-meta-row,
+#fav-foods .food-meta {
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.food-desc,
+.stall-desc,
+.record-desc,
+.card-desc-clamp {
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.food-bottom,
+.stall-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.food-card > .food-body > .btn,
+.food-card > .food-body > .btn-row,
+.stall-card > .stall-body > .btn,
+.stall-card > .stall-body > .btn-row,
+.category-card > .btn,
+.record-actions,
+#fav-stalls .stall-card .btn,
+#fav-foods .food-card .btn {
+  margin-top: auto;
+  width: 100%;
+  justify-content: center;
+  padding: 9px 14px;
+  font-size: 0.85rem;
+  border-radius: var(--r-sm);
+}
+
+.record-actions {
+  width: auto;
+  justify-content: flex-start;
+}
+
+.record-actions .btn {
+  width: auto;
+}
+
+/* 5. Tablet Breakpoint (641px – 1024px): Clean 2-Column Balanced Grid */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .grid,
+  .grid-foods,
+  .grid-stalls,
+  .grid-categories,
+  #fav-stalls,
+  #fav-foods,
+  #cat-foods-grid,
+  #cat-stalls-grid,
+  #dashboard-foods,
+  #dashboard-stalls,
+  #recommended-foods,
+  #recommended-stalls,
+  .record-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-3);
   }
 
-  .mobile-topbar-brand .logo-mark {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
+  .food-media,
+  .stall-media,
+  .record-media,
+  #fav-stalls .stall-media,
+  #fav-foods .food-media {
+    height: 180px !important;
   }
 
-  .mobile-topbar-brand-text {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.15;
-  }
-
-  .mobile-topbar-brand-name {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 0.96rem;
-    color: var(--text);
-  }
-
-  .mobile-topbar-brand-name strong {
-    color: var(--maroon);
-  }
-
-  html[data-theme="dark"] .mobile-topbar-brand-name strong {
-    color: var(--maroon-light);
-  }
-
-  .mobile-topbar-brand-tag {
-    font-size: 0.66rem;
-    color: var(--text-muted);
-    font-weight: 500;
+  .food-body,
+  .stall-body,
+  .record-body,
+  #fav-stalls .stall-body,
+  #fav-foods .food-body {
+    padding: 14px;
+    gap: 6px;
   }
 }
 
-@media (max-width: 430px) {
-  .mobile-topbar-brand-tag {
-    display: none;
+/* 6. Mobile Breakpoint (<= 640px): Clean Single-Column Full-Width Cards */
+@media (max-width: 640px) {
+  .grid,
+  .grid-foods,
+  .grid-stalls,
+  .grid-categories,
+  #fav-stalls,
+  #fav-foods,
+  #cat-foods-grid,
+  #cat-stalls-grid,
+  #dashboard-foods,
+  #dashboard-stalls,
+  #recommended-foods,
+  #recommended-stalls,
+  .record-list {
+    grid-template-columns: 1fr;
+    gap: var(--sp-3);
   }
-  .mobile-topbar-brand-name {
-    font-size: 0.88rem;
+
+  .food-media,
+  .stall-media,
+  .record-media,
+  #fav-stalls .stall-media,
+  #fav-foods .food-media {
+    height: 185px !important;
+  }
+
+  .food-body,
+  .stall-body,
+  .record-body,
+  #fav-stalls .stall-body,
+  #fav-foods .food-body {
+    padding: 14px;
+    gap: 6px;
+  }
+
+  .food-card > .food-body > .btn,
+  .stall-card > .stall-body > .btn,
+  .category-card > .btn,
+  .record-actions .btn {
+    min-height: 40px;
+    font-size: 0.86rem;
   }
 }
