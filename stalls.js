@@ -16,13 +16,15 @@
 
   let explorerState = {
     query: '',
-    category: 'ALL',
-    location: 'ALL',
-    status: 'ALL',
+    category: '',
+    location: '',
+    status: '',
+    minPrice: '',
     maxPrice: '',
-    sortBy: 'name-asc',
+    sortField: 'name',
+    sortDir: 'asc',
     page: 1,
-    pageSize: 6
+    pageSize: 5
   };
 
   let searchDebounce = null;
@@ -182,43 +184,51 @@
   }
 
   function renderExplorer() {
-    let baseList = P.state.records.slice();
-    if (explorerState.maxPrice !== '' && !Number.isNaN(Number(explorerState.maxPrice))) {
-      const cap = Number(explorerState.maxPrice);
-      baseList = baseList.filter(r => Number(r.avgPrice) <= cap);
-    }
+    const filterObj = {
+      category: explorerState.category,
+      location: explorerState.location,
+      status: explorerState.status,
+      minPrice: explorerState.minPrice,
+      maxPrice: explorerState.maxPrice
+    };
 
-    const result = P.applyFilters(baseList, explorerState);
-
-    let finalFiltered = P.state.records.filter(r => {
-      if (explorerState.maxPrice !== '' && !Number.isNaN(Number(explorerState.maxPrice))) {
-        if (Number(r.avgPrice) > Number(explorerState.maxPrice)) return false;
-      }
-      if (explorerState.category !== 'ALL' && r.category !== explorerState.category) return false;
-      if (explorerState.location !== 'ALL' && r.location !== explorerState.location) return false;
-      if (explorerState.status !== 'ALL' && r.status !== explorerState.status) return false;
-      if (!P.matchesQuery(r, explorerState.query)) return false;
-      return true;
+    const result = P.computePipeline(P.state.records, {
+      query: explorerState.query,
+      filters: filterObj,
+      sort: { field: explorerState.sortField, dir: explorerState.sortDir },
+      page: explorerState.page,
+      pageSize: explorerState.pageSize
     });
+
+    explorerState.page = result.clampedPage;
+
+    const finalFiltered = P.applyFilters(
+      P.state.records.filter(r => P.matchesQuery(r, explorerState.query)),
+      filterObj
+    );
 
     const summaryEl = document.getElementById('result-summary');
     if (summaryEl) {
-      const total = result.totalItems;
-      const start = total === 0 ? 0 : (result.page - 1) * result.pageSize + 1;
-      const end = Math.min(total, result.page * result.pageSize);
+      const total = result.total;
+      const start = total === 0 ? 0 : (result.clampedPage - 1) * explorerState.pageSize + 1;
+      const end = Math.min(total, result.clampedPage * explorerState.pageSize);
       summaryEl.textContent = `Showing ${start}–${end} of ${total} stalls` +
-        (explorerState.maxPrice ? ` (within ₱${explorerState.maxPrice} budget)` : '');
+        (explorerState.maxPrice !== '' ? ` (within ₱${explorerState.maxPrice} budget)` : '');
     }
 
     const listEl = document.getElementById('record-list');
     const emptyEl = document.getElementById('empty-state');
-    if (listEl && emptyEl) {
+    if (listEl) {
       listEl.innerHTML = '';
-      if (result.items.length === 0) {
-        emptyEl.hidden = false;
+      if (result.pageItems.length === 0) {
+        if (emptyEl) {
+          emptyEl.hidden = false;
+        } else {
+          listEl.innerHTML = '<p class="subhead" style="padding:16px;">No stalls match your current filters.</p>';
+        }
       } else {
-        emptyEl.hidden = true;
-        result.items.forEach(rec => listEl.appendChild(renderRecordRow(rec)));
+        if (emptyEl) emptyEl.hidden = true;
+        result.pageItems.forEach(rec => listEl.appendChild(renderRecordRow(rec)));
       }
     }
 
@@ -238,7 +248,7 @@
           const b = document.createElement('button');
           b.type = 'button';
           b.textContent = String(i);
-          if (i === result.page) b.setAttribute('aria-current', 'true');
+          if (i === result.clampedPage) b.setAttribute('aria-current', 'true');
           b.addEventListener('click', () => { explorerState.page = i; renderExplorer(); });
           pagEl.appendChild(b);
         }
@@ -280,10 +290,11 @@
     if (!summary || !list) return;
     list.innerHTML = '';
     keys.forEach(field => {
-      const errEl = document.getElementById(`err-${field}`);
+      const errEl = document.querySelector(`[data-error-for="${field}"]`) || document.getElementById(`err-${field}`);
       if (errEl) {
         errEl.textContent = errors[field];
-        errEl.closest('.field').classList.add('has-error');
+        const fieldWrap = errEl.closest('.field');
+        if (fieldWrap) fieldWrap.classList.add('has-error');
       }
       const li = document.createElement('li');
       const a = document.createElement('a');
@@ -330,11 +341,11 @@
     if (form) form.reset();
     const editId = document.getElementById('editing-id');
     if (editId) editId.value = '';
-    const title = document.getElementById('form-modal-title');
+    const title = document.getElementById('form-heading') || document.getElementById('form-modal-title');
     if (title) title.textContent = 'Add / Submit a Food Stall';
     const submitBtn = document.getElementById('submit-btn');
     if (submitBtn) submitBtn.innerHTML = `<i data-lucide="check"></i> Save Stall`;
-    const reasonField = document.getElementById('field-reason');
+    const reasonField = document.getElementById('field-reasonForSuspension') || document.getElementById('field-reason');
     if (reasonField) reasonField.classList.remove('active');
     const photoField = document.getElementById('field-stall-photos');
     if (photoField) photoField.hidden = !canCurrentUserUploadStallPhotos(null);
@@ -358,7 +369,7 @@
     document.getElementById('reasonForSuspension').value = record.reasonForSuspension || '';
     document.getElementById('acceptedTerms').checked = true;
 
-    const reasonField = document.getElementById('field-reason');
+    const reasonField = document.getElementById('field-reasonForSuspension') || document.getElementById('field-reason');
     if (reasonField) {
       if (record.status === 'SUSPENDED') reasonField.classList.add('active');
       else reasonField.classList.remove('active');
@@ -368,11 +379,17 @@
     if (photoField) photoField.hidden = !canCurrentUserUploadStallPhotos(record);
     if (stallPhotoMgr) stallPhotoMgr.setImages(P.getStallImages(record));
 
-    const title = document.getElementById('form-modal-title');
+    const title = document.getElementById('form-heading') || document.getElementById('form-modal-title');
     if (title) title.textContent = `Edit Stall: ${record.name}`;
     const submitBtn = document.getElementById('submit-btn');
     if (submitBtn) submitBtn.innerHTML = `<i data-lucide="check"></i> Save Changes`;
     openStallModal();
+  }
+
+  function syncCategoryChips(activeCategory) {
+    document.querySelectorAll('#stall-category-chips [data-cat-chip]').forEach(chip => {
+      chip.classList.toggle('active', (chip.dataset.catChip || '') === (activeCategory || ''));
+    });
   }
 
   /* ------------------------------------------------------------------
@@ -382,7 +399,7 @@
     P.initShell();
 
     // Initialize 10-photo uploader inside Add/Edit Stall modal
-    const photoMount = document.getElementById('stall-photo-manager-mount');
+    const photoMount = document.getElementById('field-stall-photos') || document.getElementById('stall-photo-manager-mount');
     if (photoMount && typeof P.createPhotoManager === 'function') {
       stallPhotoMgr = P.createPhotoManager(photoMount, { max: 10, label: 'Stall Pictures' });
       photoMount.hidden = !canCurrentUserUploadStallPhotos(null);
@@ -394,11 +411,17 @@
       explorerState.category = params.get('category');
       const catSel = document.getElementById('filter-category');
       if (catSel) catSel.value = explorerState.category;
+      syncCategoryChips(explorerState.category);
     }
     if (params.get('location')) {
       explorerState.location = params.get('location');
       const locSel = document.getElementById('filter-location');
       if (locSel) locSel.value = explorerState.location;
+    }
+    if (params.get('minPrice')) {
+      explorerState.minPrice = params.get('minPrice');
+      const minInp = document.getElementById('filter-min-price');
+      if (minInp) minInp.value = explorerState.minPrice;
     }
     if (params.get('maxPrice')) {
       explorerState.maxPrice = params.get('maxPrice');
@@ -453,7 +476,7 @@
     const statusSelect = document.getElementById('status');
     if (statusSelect) {
       statusSelect.addEventListener('change', (e) => {
-        const reasonField = document.getElementById('field-reason');
+        const reasonField = document.getElementById('field-reasonForSuspension') || document.getElementById('field-reason');
         if (reasonField) {
           if (e.target.value === 'SUSPENDED') reasonField.classList.add('active');
           else reasonField.classList.remove('active');
@@ -578,6 +601,22 @@
       });
     }
 
+    // Quick Category Chips
+    const chipContainer = document.getElementById('stall-category-chips');
+    if (chipContainer) {
+      chipContainer.addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-cat-chip]');
+        if (!chip) return;
+        const val = chip.dataset.catChip || '';
+        explorerState.category = val;
+        explorerState.page = 1;
+        const catSel = document.getElementById('filter-category');
+        if (catSel) catSel.value = val;
+        syncCategoryChips(val);
+        renderExplorer();
+      });
+    }
+
     // Explorer Filter & Sort Inputs
     const searchInput = document.getElementById('search-input');
     if (searchInput) {
@@ -596,17 +635,37 @@
       ['filter-category', 'category'],
       ['filter-location', 'location'],
       ['filter-status', 'status'],
-      ['sort-by', 'sortBy']
+      ['sort-field', 'sortField'],
+      ['sort-dir', 'sortDir']
     ].forEach(([elId, key]) => {
       const el = document.getElementById(elId);
       if (el) {
         el.addEventListener('change', (e) => {
           explorerState[key] = e.target.value;
           explorerState.page = 1;
+          if (key === 'category') syncCategoryChips(e.target.value);
           renderExplorer();
         });
       }
     });
+
+    const pageSizeSelect = document.getElementById('page-size');
+    if (pageSizeSelect) {
+      pageSizeSelect.addEventListener('change', (e) => {
+        explorerState.pageSize = Math.max(1, Number(e.target.value) || 5);
+        explorerState.page = 1;
+        renderExplorer();
+      });
+    }
+
+    const minPriceInput = document.getElementById('filter-min-price');
+    if (minPriceInput) {
+      minPriceInput.addEventListener('input', (e) => {
+        explorerState.minPrice = e.target.value;
+        explorerState.page = 1;
+        renderExplorer();
+      });
+    }
 
     const maxPriceInput = document.getElementById('filter-max-price');
     if (maxPriceInput) {
@@ -617,18 +676,30 @@
       });
     }
 
-    const resetFiltersBtn = document.getElementById('btn-reset-filters');
+    const resetFiltersBtn = document.getElementById('btn-reset-explorer') || document.getElementById('btn-reset-filters');
     if (resetFiltersBtn) {
       resetFiltersBtn.addEventListener('click', () => {
         explorerState = {
-          query: '', category: 'ALL', location: 'ALL', status: 'ALL', maxPrice: '', sortBy: 'name-asc', page: 1, pageSize: 6
+          query: '',
+          category: '',
+          location: '',
+          status: '',
+          minPrice: '',
+          maxPrice: '',
+          sortField: 'name',
+          sortDir: 'asc',
+          page: 1,
+          pageSize: Number(document.getElementById('page-size')?.value) || 5
         };
-        document.getElementById('search-input').value = '';
-        document.getElementById('filter-category').value = 'ALL';
-        document.getElementById('filter-location').value = 'ALL';
-        document.getElementById('filter-status').value = 'ALL';
-        document.getElementById('filter-max-price').value = '';
-        document.getElementById('sort-by').value = 'name-asc';
+        if (document.getElementById('search-input')) document.getElementById('search-input').value = '';
+        if (document.getElementById('filter-category')) document.getElementById('filter-category').value = '';
+        if (document.getElementById('filter-location')) document.getElementById('filter-location').value = '';
+        if (document.getElementById('filter-status')) document.getElementById('filter-status').value = '';
+        if (document.getElementById('filter-min-price')) document.getElementById('filter-min-price').value = '';
+        if (document.getElementById('filter-max-price')) document.getElementById('filter-max-price').value = '';
+        if (document.getElementById('sort-field')) document.getElementById('sort-field').value = 'name';
+        if (document.getElementById('sort-dir')) document.getElementById('sort-dir').value = 'asc';
+        syncCategoryChips('');
         renderExplorer();
         P.showToast('Filters reset', 'rotate-ccw');
       });

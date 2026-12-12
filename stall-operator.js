@@ -30,10 +30,21 @@
   }
 
   function renderOperatorDashboard() {
+    const role = P.state.preferences.role;
+    const isAllowed = role === 'ADMIN' || (role === 'STAFF' && P.state.preferences.staffType === 'STALL_OPERATOR');
+    const forbiddenEl = document.getElementById('operator-forbidden-box');
+    const workspaceEl = document.getElementById('operator-workspace') || document.getElementById('op-workspace');
+
+    if (!isAllowed) {
+      if (forbiddenEl) forbiddenEl.hidden = false;
+      if (workspaceEl) workspaceEl.hidden = true;
+      return;
+    }
+
     const ownedStalls = resolveOperatorStalls();
-    const emptyEl = document.getElementById('op-no-stall');
-    const workspaceEl = document.getElementById('op-workspace');
-    const switcher = document.getElementById('op-stall-switcher');
+    const emptyEl = document.getElementById('op-no-stall') || forbiddenEl;
+    const switcherWrap = document.getElementById('op-stall-switcher-wrap');
+    const switcher = document.getElementById('op-stall-selector') || document.getElementById('op-stall-switcher');
 
     if (!ownedStalls.length) {
       if (emptyEl) emptyEl.hidden = false;
@@ -41,6 +52,7 @@
       return;
     }
 
+    if (forbiddenEl) forbiddenEl.hidden = true;
     if (emptyEl) emptyEl.hidden = true;
     if (workspaceEl) workspaceEl.hidden = false;
 
@@ -48,6 +60,7 @@
       activeStallId = Number(ownedStalls[0].id);
     }
 
+    if (switcherWrap) switcherWrap.hidden = ownedStalls.length <= 1;
     if (switcher) {
       switcher.hidden = ownedStalls.length <= 1;
       switcher.innerHTML = ownedStalls
@@ -58,10 +71,24 @@
     const stall = ownedStalls.find(s => Number(s.id) === activeStallId) || ownedStalls[0];
     const dishes = P.getFoodsForStall(stall.id);
     const ratingInfo = P.getStallRatingSummary(stall.id);
+    const stallImgs = P.getStallImages(stall);
+
+    // Header / Subtitle / Status Badge
+    const statusBadge = document.getElementById('op-stall-status-badge');
+    if (statusBadge) {
+      statusBadge.textContent = stall.status || 'ACTIVE';
+      statusBadge.className = `badge-soft status-${esc(stall.status || 'ACTIVE')}`;
+    }
+
+    const subtitleEl = document.getElementById('op-subtitle') || document.getElementById('op-stall-sub');
+    if (subtitleEl) {
+      subtitleEl.textContent = `Managing "${stall.name}" (${stall.location}) · Owner ID: ${stall.ownerId}`;
+    }
+
+    const legacyTitleEl = document.getElementById('op-stall-title');
+    if (legacyTitleEl) legacyTitleEl.textContent = stall.name;
 
     // Populate Stall Profile Form
-    document.getElementById('op-stall-title').textContent = stall.name;
-    document.getElementById('op-stall-sub').textContent = `${stall.location} · Status: ${stall.status} · Owner ID: ${stall.ownerId}`;
     document.getElementById('op-name').value = stall.name;
     document.getElementById('op-category').value = stall.category;
     document.getElementById('op-location').value = stall.location;
@@ -74,20 +101,53 @@
     document.getElementById('op-desc').value = stall.description || '';
 
     if (opStallPhotoMgr) {
-      opStallPhotoMgr.setImages(P.getStallImages(stall));
+      opStallPhotoMgr.setImages(stallImgs);
     }
 
     // KPI Summary
-    document.getElementById('op-kpi-dishes').textContent = String(dishes.length);
-    document.getElementById('op-kpi-available').textContent = String(dishes.filter(d => d.available !== false).length);
-    document.getElementById('op-kpi-photos').textContent = `${P.getStallImages(stall).length}/10`;
-    document.getElementById('op-kpi-rating').textContent = ratingInfo.count ? `★ ${ratingInfo.avg.toFixed(1)} (${ratingInfo.count})` : 'New (0)';
+    const availCount = dishes.filter(d => d.available !== false).length;
+    const ratingText = ratingInfo.count ? `★ ${ratingInfo.avg.toFixed(1)} (${ratingInfo.count})` : 'New (0)';
+
+    const kpiGrid = document.getElementById('op-kpi-grid');
+    if (kpiGrid) {
+      kpiGrid.innerHTML = `
+        <article class="stat-card">
+          <div class="stat-top"><span class="stat-label">Menu Items</span><i data-lucide="utensils"></i></div>
+          <div class="stat-val">${dishes.length}</div>
+          <div class="stat-sub">Total listed dishes</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span class="stat-label">Available Today</span><i data-lucide="check-circle"></i></div>
+          <div class="stat-val">${availCount}</div>
+          <div class="stat-sub">${dishes.length - availCount} marked sold out</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span class="stat-label">Stall Photos</span><i data-lucide="images"></i></div>
+          <div class="stat-val">${stallImgs.length}/10</div>
+          <div class="stat-sub">Gallery images uploaded</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span class="stat-label">Student Rating</span><i data-lucide="star"></i></div>
+          <div class="stat-val">${esc(ratingText)}</div>
+          <div class="stat-sub">Verified student reviews</div>
+        </article>
+      `;
+    }
+
+    const legacyDishes = document.getElementById('op-kpi-dishes');
+    if (legacyDishes) legacyDishes.textContent = String(dishes.length);
+    const legacyAvail = document.getElementById('op-kpi-available');
+    if (legacyAvail) legacyAvail.textContent = String(availCount);
+    const legacyPhotos = document.getElementById('op-kpi-photos');
+    if (legacyPhotos) legacyPhotos.textContent = `${stallImgs.length}/10`;
+    const legacyRating = document.getElementById('op-kpi-rating');
+    if (legacyRating) legacyRating.textContent = ratingText;
 
     // Render Menu Table
     const tbody = document.getElementById('op-menu-tbody');
     if (tbody) {
       if (!dishes.length) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">No menu dishes yet. Click "Add Menu Dish" to publish your first food item!</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:20px;">No menu dishes yet. Click "Add Menu Item" to publish your first food item!</td></tr>`;
       } else {
         tbody.innerHTML = dishes.map(d => {
           const dImgs = P.getFoodImages(d);
@@ -106,12 +166,12 @@
               </td>
               <td>${esc(d.category)}</td>
               <td><strong>₱${Number(d.price)}</strong></td>
+              <td><span class="verify-badge community">${dImgs.length}/10 Photos</span></td>
               <td>
                 <button type="button" class="status-tag ${isAvail ? 'approved' : 'rejected'}" data-dish-toggle="${esc(d.id)}" style="cursor:pointer;border:none;">
                   ${isAvail ? 'Available' : 'Sold Out'}
                 </button>
               </td>
-              <td><span class="verify-badge community">${dImgs.length}/10 Photos</span></td>
               <td>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
                   <button type="button" class="btn btn-secondary btn-small" data-dish-photos="${esc(d.id)}">Photos</button>
@@ -151,31 +211,48 @@
     P.initShell();
 
     const role = P.state.preferences.role;
-    if (role !== 'ADMIN' && !(role === 'STAFF' && P.state.preferences.staffType === 'STALL_OPERATOR')) {
+    const isAllowed = role === 'ADMIN' || (role === 'STAFF' && P.state.preferences.staffType === 'STALL_OPERATOR');
+    if (!isAllowed) {
+      const forbiddenEl = document.getElementById('operator-forbidden-box');
+      if (forbiddenEl) {
+        forbiddenEl.hidden = false;
+        P.refreshIcons();
+        return;
+      }
       window.location.href = 'dashboard.html';
       return;
     }
 
-    opStallPhotoMgr = P.createPhotoManager(document.getElementById('op-stall-photos-wrap'), {
-      max: 10,
-      label: 'Stall Gallery Pictures (Up to 10)'
-    });
-    opDishPhotoMgr = P.createPhotoManager(document.getElementById('op-dish-photos-wrap'), {
-      max: 10,
-      label: 'Dish Gallery Pictures (Up to 10)'
-    });
+    const stallPhotosMount = document.getElementById('op-stall-photos-wrap');
+    if (stallPhotosMount && typeof P.createPhotoManager === 'function') {
+      opStallPhotoMgr = P.createPhotoManager(stallPhotosMount, {
+        max: 10,
+        label: 'Stall Gallery Pictures (Up to 10)'
+      });
+    }
+
+    const dishPhotosMount = document.getElementById('op-dish-photos-wrap');
+    if (dishPhotosMount && typeof P.createPhotoManager === 'function') {
+      opDishPhotoMgr = P.createPhotoManager(dishPhotosMount, {
+        max: 10,
+        label: 'Dish Gallery Pictures (Up to 10)'
+      });
+    }
 
     renderOperatorDashboard();
 
+    window.addEventListener('pupili:rolechange', renderOperatorDashboard);
     window.addEventListener('pupili:foods-updated', renderOperatorDashboard);
     window.addEventListener('pupili:feedbacks-updated', renderOperatorDashboard);
 
-    document.getElementById('op-stall-switcher')?.addEventListener('change', (e) => {
+    const switcherEl = document.getElementById('op-stall-selector') || document.getElementById('op-stall-switcher');
+    switcherEl?.addEventListener('change', (e) => {
       activeStallId = Number(e.target.value);
       renderOperatorDashboard();
     });
 
-    document.getElementById('btn-op-preview-stall')?.addEventListener('click', () => {
+    const previewBtn = document.getElementById('btn-preview-public-stall') || document.getElementById('btn-op-preview-stall');
+    previewBtn?.addEventListener('click', () => {
       if (activeStallId) P.openStallDetails(activeStallId);
     });
 

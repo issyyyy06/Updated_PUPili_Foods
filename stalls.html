@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="dashboard.css" />
   <link rel="stylesheet" href="stalls.css" />
   <!-- Vercel Real-Time Web Analytics Script -->
-<script defer src="/_vercel/insights/script.js"></script>
+  <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 
@@ -209,6 +209,10 @@
         <p class="result-summary" id="result-summary"></p>
       </div>
 
+      <div id="empty-state" class="empty-state" hidden style="text-align:center;padding:24px;">
+        <p class="subhead">No stalls match your current filters.</p>
+      </div>
+
       <div class="record-list" id="record-list"></div>
 
       <div class="pagination-wrap">
@@ -248,7 +252,7 @@
       </div>
     </div>
 
-    <div id="error-summary" hidden>
+    <div id="error-summary" tabindex="-1" hidden>
       <h3>Please fix the following before saving:</h3>
       <ul id="error-summary-list"></ul>
     </div>
