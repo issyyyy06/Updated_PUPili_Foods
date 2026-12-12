@@ -104,16 +104,21 @@
         if (!btn) return;
         const sgId = btn.dataset.sgId;
         const newStatus = btn.dataset.sgAction;
-        if (typeof P.updateSuggestionStatus === 'function') {
-          P.updateSuggestionStatus(sgId, newStatus);
+        P.setButtonLoading(btn, true, 'Updating...');
+        try {
+          if (typeof P.updateSuggestionStatus === 'function') {
+            P.updateSuggestionStatus(sgId, newStatus);
+          }
+          renderTable();
+          P.showToast(
+            newStatus === 'Approved'
+              ? 'Suggestion approved and published to directory!'
+              : `Suggestion marked as ${newStatus}`,
+            'check-circle'
+          );
+        } finally {
+          P.setButtonLoading(btn, false);
         }
-        renderTable();
-        P.showToast(
-          newStatus === 'Approved'
-            ? 'Suggestion approved and published to directory!'
-            : `Suggestion marked as ${newStatus}`,
-          'check-circle'
-        );
       });
     }
 
@@ -133,14 +138,15 @@
     document.getElementById('btn-cancel-suggest').addEventListener('click', () => { modal.hidden = true; });
 
     // Submit Suggestion Form
-    document.getElementById('suggest-form').addEventListener('submit', (e) => {
+    document.getElementById('suggest-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const list = getSuggestions();
+      const form = e.target;
+      const submitBtn = form.querySelector('button[type="submit"]');
       const rawPrice = document.getElementById('sg-price').value.trim();
       const formattedPrice = rawPrice.startsWith('₱') ? rawPrice : `₱${rawPrice.replace(/[^0-9.]/g, '') || '50'}`;
 
-      list.unshift({
-        id: 'sg_' + Date.now(),
+      const payload = {
+        action: 'create',
         type: suggestType,
         name: document.getElementById('sg-name').value.trim(),
         location: document.getElementById('sg-location').value,
@@ -149,15 +155,46 @@
         landmarkDirections: document.getElementById('sg-landmark').value.trim(),
         description: document.getElementById('sg-description').value.trim(),
         submittedBy: `${P.state.preferences.displayName} (${P.state.preferences.role})`,
-        status: 'Pending',
+        userId: P.state.preferences.userId,
+        userEmail: P.state.preferences.email,
         date: P.todayISO()
-      });
+      };
 
-      P.lsSet(P.LS_KEYS.suggestions, list);
-      e.target.reset();
-      modal.hidden = true;
-      renderTable();
-      P.showToast('Suggestion submitted! Admins can now review and approve it.', 'check-circle');
+      P.setButtonLoading(submitBtn, true, 'Submitting...');
+      try {
+        const res = await fetch('suggestions_api.php?action=create', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        const list = getSuggestions();
+        list.unshift((data && data.suggestion) || {
+          id: 'sg_' + Date.now(),
+          ...payload,
+          status: 'Pending'
+        });
+        P.lsSet(P.LS_KEYS.suggestions, list);
+        form.reset();
+        modal.hidden = true;
+        renderTable();
+        P.showToast((data && data.message) || 'Suggestion submitted! Admins can now review and approve it.', 'check-circle');
+      } catch (err) {
+        const list = getSuggestions();
+        list.unshift({
+          id: 'sg_' + Date.now(),
+          ...payload,
+          status: 'Pending'
+        });
+        P.lsSet(P.LS_KEYS.suggestions, list);
+        form.reset();
+        modal.hidden = true;
+        renderTable();
+        P.showToast('Suggestion saved! Admins can now review and approve it.', 'check-circle');
+      } finally {
+        P.setButtonLoading(submitBtn, false);
+      }
     });
   });
 })();

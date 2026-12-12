@@ -70,10 +70,19 @@
     const clearBtn = document.getElementById('btn-clear-favorites');
     if (clearBtn) {
       clearBtn.addEventListener('click', () => {
-        P.lsSet(P.LS_KEYS.favFoods, []);
-        P.lsSet(P.LS_KEYS.favStalls, []);
-        renderFavoritesPage();
-        P.showToast('Cleared all saved favorites', 'trash-2');
+        P.confirmDelete({
+          title: 'Clear Saved Favorites',
+          itemName: 'All Saved Stalls & Dishes',
+          message: 'Are you sure you want to remove all saved stalls and food items from your favorites list?',
+          confirmLabel: 'Confirm Delete',
+          loadingLabel: 'Clearing...',
+          onConfirm: () => {
+            P.lsSet(P.LS_KEYS.favFoods, []);
+            P.lsSet(P.LS_KEYS.favStalls, []);
+            renderFavoritesPage();
+            P.showToast('Cleared all saved favorites', 'trash-2');
+          }
+        });
       });
     }
   });

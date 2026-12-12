@@ -3,7 +3,8 @@
 /* ============================================================
    Stalls Page — stalls.css
    Extends dashboard.css for Units 4–10 (Stalls Explorer,
-   Leaflet Map Container, Pop-up Modal Form, Persistence & Audit)
+   Leaflet Map Container, Pop-up Modal Form, Uniform Cards,
+   Confirmation Dialogs, Loading Indicators & Persistence/Audit)
    ============================================================ */
 
 .page-head-titles h1 {
@@ -48,7 +49,7 @@
 
 /* ---- Campus Map Container ---- */
 .campus-map-box {
-  background: #faf9f7;
+  background: var(--bg-subtle);
   border: 1.5px solid var(--border);
   border-radius: var(--r-md);
   padding: var(--sp-3);
@@ -84,7 +85,7 @@
 /* ---- Error Summary & Banners ---- */
 #error-summary {
   background: var(--red-tint);
-  border: 1px solid rgba(176, 64, 60, 0.3);
+  border: 1px solid rgba(176, 64, 60, 0.35);
   border-radius: var(--r-md);
   padding: 14px 18px;
   margin-bottom: var(--sp-4);
@@ -111,7 +112,7 @@
 .success-banner {
   background: var(--green-tint);
   color: var(--green);
-  border: 1px solid rgba(63, 143, 95, 0.3);
+  border: 1px solid rgba(63, 143, 95, 0.35);
   border-radius: var(--r-md);
   padding: 12px 18px;
   font-size: 0.9rem;
@@ -172,6 +173,13 @@
   background: #fffafa;
 }
 
+html[data-theme="dark"] .field.has-error input,
+html[data-theme="dark"] .field.has-error select,
+html[data-theme="dark"] .field.has-error textarea {
+  border-color: var(--red);
+  background: rgba(153, 27, 27, 0.16) !important;
+}
+
 .checkbox-row {
   display: flex !important;
   align-items: center;
@@ -203,7 +211,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
   gap: var(--sp-3);
-  background: #faf9f7;
+  background: var(--bg-subtle);
   border: 1px solid var(--border);
   border-radius: var(--r-md);
   padding: var(--sp-4);
@@ -221,7 +229,7 @@
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  background: #fdfdfc;
+  background: var(--bg-input);
   border: 1.5px solid var(--border);
   border-radius: var(--r-sm);
   padding: 0 12px;
@@ -264,32 +272,41 @@
   margin: 0;
 }
 
-/* ---- Browse Stalls Card Grid ---- */
+/* ============================================================
+   Uniform Stall & Food Card Dimensions + Line-Clamped Preview
+   ============================================================ */
 .record-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
   gap: var(--sp-4);
+  align-items: stretch;
 }
 
-.record-row {
+.record-row,
+.record-row.uniform-listing-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-sm);
-  overflow: visible !important;
+  overflow: hidden !important;
   display: flex;
   flex-direction: column;
-  transition: box-shadow 0.18s ease, transform 0.18s ease;
+  height: 100%;
+  min-width: 0;
+  transition: box-shadow 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
 }
 
 .record-row:hover {
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(158, 27, 27, 0.42);
 }
 
 .record-media {
   position: relative;
   height: 195px;
+  flex-shrink: 0;
   border-radius: var(--r-lg) var(--r-lg) 0 0;
+  overflow: hidden;
 }
 
 .record-media .heart-btn {
@@ -310,7 +327,8 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .record-row-top {
@@ -325,6 +343,22 @@
   font-size: 1.05rem;
   font-weight: 700;
   color: var(--charcoal);
+}
+
+html[data-theme="dark"] .record-row h3 {
+  color: var(--text);
+}
+
+/* Clamped Card Title (Consistent 1–2 line height) */
+.card-title-clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.32;
+  min-height: 1.32em;
 }
 
 .record-meta-list {
@@ -342,20 +376,94 @@
   color: var(--text-muted);
 }
 
+.record-meta span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .record-meta svg,
 .record-meta i {
   width: 14px;
   height: 14px;
   color: var(--maroon);
   flex-shrink: 0;
-  margin-top: 3px;
+  margin-top: 2px;
 }
 
-.record-desc {
+html[data-theme="dark"] .record-meta svg,
+html[data-theme="dark"] .record-meta i {
+  color: var(--maroon-light);
+}
+
+/* Fixed-Height Description Preview Box + 3-Line Clamp + See More */
+.card-desc-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 4.95em;
+  margin: 2px 0;
+}
+
+.record-desc,
+.card-desc-clamp {
   font-size: 0.86rem;
-  margin: 4px 0;
+  margin: 0;
   color: var(--text);
   line-height: 1.45;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-word;
+}
+
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-see-more-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 2px 0;
+  margin: 0;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--maroon);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 26px;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+.card-see-more-btn:hover {
+  color: var(--maroon-dark);
+}
+
+html[data-theme="dark"] .card-see-more-btn {
+  color: var(--maroon-light);
+}
+
+html[data-theme="dark"] .card-see-more-btn:hover {
+  color: #fca5a5;
 }
 
 .suspension-note {
@@ -364,6 +472,11 @@
   padding: 8px 10px;
   border-radius: var(--r-sm);
   font-size: 0.8rem;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }
 
 /* Workflow Status Badges */
@@ -402,6 +515,11 @@
   color: var(--text-muted);
 }
 
+html[data-theme="dark"] .status-ARCHIVED {
+  background: #2b2725;
+  color: var(--text-muted);
+}
+
 .record-actions {
   display: flex;
   flex-wrap: wrap;
@@ -418,7 +536,8 @@
   border: 1.5px solid var(--border);
   font-size: 0.8rem;
   font-weight: 600;
-  background: #fdfdfc;
+  background: var(--bg-input);
+  color: var(--text);
 }
 
 .forbidden-msg {
@@ -431,7 +550,8 @@
 details.history-log {
   margin-top: 6px;
   font-size: 0.78rem;
-  background: #faf9f7;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
   border-radius: var(--r-sm);
   padding: 6px 10px;
 }
@@ -442,10 +562,130 @@ details.history-log summary {
   font-weight: 600;
 }
 
+html[data-theme="dark"] details.history-log summary {
+  color: var(--maroon-light);
+}
+
 details.history-log ul {
   margin: 6px 0 0;
   padding-left: 16px;
   color: var(--text-muted);
+}
+
+/* ============================================================
+   Button Loading Indicators & Spinner (Light & Dark Mode)
+   ============================================================ */
+.btn.is-loading,
+button.is-loading {
+  opacity: 0.82;
+  cursor: not-allowed;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.pupili-btn-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  display: inline-block;
+  flex-shrink: 0;
+  animation: pupiliSpin 0.7s linear infinite;
+}
+
+@keyframes pupiliSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ============================================================
+   Confirmation Modal for Deletion Actions (Light & Dark Mode)
+   ============================================================ */
+.pupili-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  background: rgba(17, 16, 16, 0.58);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-4);
+}
+
+.pupili-confirm-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: var(--sp-5);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.24);
+}
+
+html[data-theme="dark"] .pupili-confirm-card {
+  background: #1a1817;
+  border-color: #332e2b;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.6);
+}
+
+.pupili-confirm-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+
+.pupili-confirm-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-md);
+  background: var(--red-tint);
+  color: var(--red);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pupili-confirm-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.pupili-confirm-target {
+  margin-top: 3px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--maroon);
+  word-break: break-word;
+}
+
+html[data-theme="dark"] .pupili-confirm-target {
+  color: var(--maroon-light);
+}
+
+.pupili-confirm-message {
+  margin: 0 0 var(--sp-4);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.pupili-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
 }
 
 /* ---- Pagination ---- */
@@ -485,10 +725,18 @@ details.history-log ul {
   transition: all 0.15s ease;
 }
 
+html[data-theme="dark"] .pagination button {
+  color: var(--text);
+}
+
 .pagination button:hover:not([disabled]) {
   border-color: var(--maroon);
   color: var(--maroon);
   background: var(--maroon-tint);
+}
+
+html[data-theme="dark"] .pagination button:hover:not([disabled]) {
+  color: var(--maroon-light);
 }
 
 .pagination button[aria-current="true"] {
@@ -529,7 +777,7 @@ details.history-log ul {
 }
 
 .test-table th {
-  background: #faf9f7;
+  background: var(--bg-subtle);
   color: var(--text-muted);
   font-weight: 600;
 }
@@ -542,4 +790,71 @@ details.history-log ul {
 .test-table td.fail {
   color: var(--red);
   font-weight: 700;
+}
+
+/* ============================================================
+   Responsive Breakpoints (Desktop, Tablet & Mobile)
+   ============================================================ */
+@media (max-width: 1024px) {
+  .record-list {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: var(--sp-3);
+  }
+}
+
+@media (max-width: 768px) {
+  .panel {
+    padding: var(--sp-4);
+  }
+
+  .explorer-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: var(--sp-3);
+  }
+
+  .explorer-controls .search-field-span {
+    grid-column: 1 / -1;
+  }
+
+  .record-list {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  }
+
+  .record-media {
+    height: 185px;
+  }
+}
+
+@media (max-width: 540px) {
+  .explorer-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .record-list {
+    grid-template-columns: 1fr;
+  }
+
+  .record-media {
+    height: 180px;
+  }
+
+  .card-see-more-btn {
+    min-height: 32px;
+    font-size: 0.82rem;
+  }
+
+  .record-actions .btn,
+  .record-actions select {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .pupili-confirm-actions {
+    flex-direction: column-reverse;
+  }
+
+  .pupili-confirm-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
 }

@@ -337,18 +337,23 @@
             confirmPassword: confirmPassword,
             role: 'USER'
           });
-          setButtonLoading(submitBtn, false);
 
           if (!data || !data.ok) {
+            setButtonLoading(submitBtn, false);
             showAlert('user-register-error', (data && data.reason) || 'Registration failed.');
             return;
           }
 
           userRegisterForm.reset();
-          showView('view-user-login');
-          document.getElementById('user-login-email').value = email;
-          showAlert('user-login-success', data.message || 'Account created! Please sign in below.');
-          showToast('Account registered! Please sign in.', 'check-circle');
+          if (data.user && data.authenticated !== false) {
+            finalizeAuthenticatedSession(data.user, data.csrfToken);
+          } else {
+            setButtonLoading(submitBtn, false);
+            showView('view-user-login');
+            document.getElementById('user-login-email').value = email;
+            showAlert('user-login-success', data.message || 'Account created! Please sign in below.');
+            showToast('Account registered! Please sign in.', 'check-circle');
+          }
         } catch (err) {
           setButtonLoading(submitBtn, false);
           showAlert('user-register-error', err.message || 'Unable to connect to authentication server.');

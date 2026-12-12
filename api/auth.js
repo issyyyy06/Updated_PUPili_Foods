@@ -300,12 +300,26 @@ module.exports = async function handler(req, res) {
         [userCode, name, email, hashedPassword]
       );
 
-      await writeAudit(`${name} (USER)`, 'CREATE_USER', userCode, `Registered new Student/User account (${email}).`);
+      const fullUser = await buildFullUserResponse(db, insUser.rows[0]);
+
+      setSessionUserCookie(res, {
+        id: fullUser.id,
+        userId: fullUser.userId,
+        username: fullUser.username,
+        name: fullUser.name,
+        email: fullUser.email,
+        role: fullUser.role,
+        budgetCap: fullUser.budgetCap,
+        preferredZone: fullUser.preferredZone
+      });
+
+      await writeAudit(`${name} (USER)`, 'CREATE_USER', userCode, `Registered and signed in new Student/User account (${email}).`);
 
       return res.status(200).json({
         ok: true,
-        message: 'Account created successfully! You may now sign in.',
-        user: await buildFullUserResponse(db, insUser.rows[0])
+        authenticated: true,
+        message: 'Welcome to PUPili Foods! Redirecting to your dashboard...',
+        user: fullUser
       });
     }
 

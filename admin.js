@@ -580,15 +580,7 @@ function renderAdminUsersTable() {
         <td>${esc(u.email)}</td>
         <td><span class="status-tag ${u.role === 'ADMIN' ? 'approved' : u.role === 'STAFF' ? 'review' : 'pending'}">${esc(roleLabel)}</span></td>
         <td>
-          ${u.role === 'STAFF' && u.staffType === 'STALL_OPERATOR'
-            ? `<select data-assign-stall-user="${esc(u.userId)}" aria-label="Assign stall to ${esc(u.name)}">${stallOptions}</select>`
-            : `<span style="color:var(--text-muted);font-size:0.82rem;">${esc(u.assignedStallName || '—')}</span>`
-          }
-        </td>
-        <td><span class="status-tag ${u.accountStatus === 'ACTIVE' ? 'approved' : 'rejected'}">${esc(u.accountStatus)}</span></td>
-        <td>
-          <div class="moderation-actions">
-            ${u.role === 'STAFF' ? `
+          ${u.role === 'STAFF' ? `
               <button type="button" class="btn btn-secondary btn-small" data-toggle-stafftype="${esc(u.userId)}" data-next-subtype="${u.staffType === 'STALL_OPERATOR' ? 'MODERATOR' : 'STALL_OPERATOR'}">
                 Switch to ${u.staffType === 'STALL_OPERATOR' ? 'Moderator' : 'Operator'}
               </button>
@@ -605,154 +597,208 @@ function renderAdminUsersTable() {
     `;
   }).join('');
 }
-  
+
   const createForm = document.getElementById('admin-create-user-form');
-const roleSel = document.getElementById('new-user-role');
-const subtypeSel = document.getElementById('new-user-staff-type');
+  const roleSel = document.getElementById('new-user-role');
+  const subtypeSel = document.getElementById('new-user-staff-type');
 
-function syncCreateUserFields() {
-  const isStaff = roleSel?.value === 'STAFF';
-  const isOp = isStaff && subtypeSel?.value === 'STALL_OPERATOR';
-  document.getElementById('field-new-staff-type').hidden = !isStaff;
-  document.getElementById('field-new-assigned-stall').hidden = !isOp;
-  if (isOp) populateStallDropdown(document.getElementById('new-user-assigned-stall'));
-}
+  function syncCreateUserFields() {
+    const isStaff = roleSel?.value === 'STAFF';
+    const isOp = isStaff && subtypeSel?.value === 'STALL_OPERATOR';
+    document.getElementById('field-new-staff-type').hidden = !isStaff;
+    document.getElementById('field-new-assigned-stall').hidden = !isOp;
+    if (isOp) populateStallDropdown(document.getElementById('new-user-assigned-stall'));
+  }
 
-roleSel?.addEventListener('change', syncCreateUserFields);
-subtypeSel?.addEventListener('change', syncCreateUserFields);
+  roleSel?.addEventListener('change', syncCreateUserFields);
+  subtypeSel?.addEventListener('change', syncCreateUserFields);
 
-document.getElementById('btn-toggle-create-user')?.addEventListener('click', () => {
-  createForm.hidden = !createForm.hidden;
-  syncCreateUserFields();
-});
-document.getElementById('btn-cancel-create-user')?.addEventListener('click', () => {
-  createForm.hidden = true;
-});
-
-createForm?.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const res = await fetch('admin_users_api.php?action=admin_create_user', {
-    method: 'POST',
-    credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      action: 'admin_create_user',
-      userId: P.state.preferences.userId,
-      email: document.getElementById('new-user-email').value.trim(),
-      name: document.getElementById('new-user-name').value.trim(),
-      username: document.getElementById('new-user-username').value.trim(),
-      password: document.getElementById('new-user-password').value,
-      role: roleSel.value,
-      staffType: subtypeSel.value,
-      assignedStallId: document.getElementById('new-user-assigned-stall').value
-    })
+  document.getElementById('btn-toggle-create-user')?.addEventListener('click', () => {
+    createForm.hidden = !createForm.hidden;
+    syncCreateUserFields();
   });
-  const data = await res.json();
-  if (!data || !data.ok) {
-    P.showToast((data && data.reason) || 'Could not create account.', 'alert-circle');
-    return;
-  }
-  createForm.reset();
-  createForm.hidden = true;
-  await fetchAndRenderAdminUsers();
-  P.showToast(data.message, 'check-circle');
-});
-
-document.getElementById('admin-user-search')?.addEventListener('input', renderAdminUsersTable);
-document.getElementById('admin-user-role-filter')?.addEventListener('change', renderAdminUsersTable);
-
-document.getElementById('admin-users-tbody')?.addEventListener('change', async (e) => {
-  const assignSel = e.target.closest('[data-assign-stall-user]');
-  if (!assignSel) return;
-  const targetUser = cachedUsersList.find(u => u.userId === assignSel.dataset.assignStallUser);
-  if (!targetUser) return;
-  const upd = await adminUsersPost('admin_update_user', {
-      userId: P.state.preferences.userId,
-      targetUserId: targetUser.userId,
-      role: targetUser.role,
-      staffType: targetUser.staffType,
-      assignedStallId: assignSel.value || null,
-      accountStatus: targetUser.accountStatus
+  document.getElementById('btn-cancel-create-user')?.addEventListener('click', () => {
+    createForm.hidden = true;
   });
-  if (!upd.ok) {
-    P.showToast(upd.reason || 'Could not update account.', 'alert-circle');
-    await fetchAndRenderAdminUsers();
-    return;
-  }
-  await fetchAndRenderAdminUsers();
-  P.showToast('Stall assignment updated!', 'check-circle');
-});
 
-document.getElementById('admin-users-tbody')?.addEventListener('click', async (e) => {
-  const subBtn = e.target.closest('[data-toggle-stafftype]');
-  if (subBtn) {
-    const targetUser = cachedUsersList.find(u => u.userId === subBtn.dataset.toggleStafftype);
-    if (!targetUser) return;
-    const upd = await adminUsersPost('admin_update_user', {
-        userId: P.state.preferences.userId,
-        targetUserId: targetUser.userId,
-        role: 'STAFF',
-        staffType: subBtn.dataset.nextSubtype,
-        assignedStallId: targetUser.assignedStallId,
-        accountStatus: targetUser.accountStatus
-  });
-  if (!upd.ok) {
-    P.showToast(upd.reason || 'Could not update account.', 'alert-circle');
-    await fetchAndRenderAdminUsers();
-    return;
-  }
-    await fetchAndRenderAdminUsers();
-    P.showToast('Staff account type updated!', 'check-circle');
-    return;
-  }
-
-  const statusBtn = e.target.closest('[data-toggle-user-status]');
-  if (statusBtn) {
-    const targetUser = cachedUsersList.find(u => u.userId === statusBtn.dataset.toggleUserStatus);
-    if (!targetUser) return;
-    const upd = await adminUsersPost('admin_update_user', {
-        userId: P.state.preferences.userId,
-        targetUserId: targetUser.userId,
-        role: targetUser.role,
-        staffType: targetUser.staffType,
-        assignedStallId: targetUser.assignedStallId,
-        accountStatus: statusBtn.dataset.nextStatus
-  });
-  if (!upd.ok) {
-    P.showToast(upd.reason || 'Could not update account.', 'alert-circle');
-    await fetchAndRenderAdminUsers();
-    return;
-  }
-    await fetchAndRenderAdminUsers();
-    P.showToast(`Account ${statusBtn.dataset.nextStatus.toLowerCase()}.`, 'check-circle');
-    return;
-  }
-
-  const delBtn = e.target.closest('[data-delete-user]');
-  if (delBtn) {
-    if (!window.confirm('Delete this account permanently? Any stall it owns will be reassigned to the Admin.')) return;
-    const res = await fetch('admin_users_api.php?action=admin_delete_user', {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'admin_delete_user',
-        userId: P.state.preferences.userId,
-        targetUserId: delBtn.dataset.deleteUser
-      })
-    });
-    const data = await res.json();
-    if (data && data.ok) {
+  createForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const submitBtn = createForm.querySelector('button[type="submit"]');
+    P.setButtonLoading(submitBtn, true, 'Creating...');
+    try {
+      const res = await fetch('admin_users_api.php?action=admin_create_user', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'admin_create_user',
+          userId: P.state.preferences.userId,
+          email: document.getElementById('new-user-email').value.trim(),
+          name: document.getElementById('new-user-name').value.trim(),
+          username: document.getElementById('new-user-username').value.trim(),
+          password: document.getElementById('new-user-password').value,
+          role: roleSel.value,
+          staffType: subtypeSel.value,
+          assignedStallId: document.getElementById('new-user-assigned-stall').value
+        })
+      });
+      const data = await res.json();
+      if (!data || !data.ok) {
+        P.showToast((data && data.reason) || 'Could not create account.', 'alert-circle');
+        return;
+      }
+      createForm.reset();
+      createForm.hidden = true;
       await fetchAndRenderAdminUsers();
-      P.showToast('Account removed.', 'trash-2');
-    } else {
-      P.showToast((data && data.reason) || 'Could not delete account.', 'alert-circle');
+      P.showToast(data.message, 'check-circle');
+    } catch (err) {
+      P.showToast('Network error while creating account.', 'alert-circle');
+    } finally {
+      P.setButtonLoading(submitBtn, false);
     }
-  }
-});
+  });
 
-window.addEventListener('pupili:rolechange', fetchAndRenderAdminUsers);
-fetchAndRenderAdminUsers();
+  document.getElementById('admin-user-search')?.addEventListener('input', renderAdminUsersTable);
+  document.getElementById('admin-user-role-filter')?.addEventListener('change', renderAdminUsersTable);
+
+  document.getElementById('admin-users-tbody')?.addEventListener('change', async (e) => {
+    const assignSel = e.target.closest('[data-assign-stall-user]');
+    if (!assignSel) return;
+    const targetUser = cachedUsersList.find(u => u.userId === assignSel.dataset.assignStallUser);
+    if (!targetUser) return;
+
+    const nextStallId = assignSel.value || null;
+    const runAssignmentUpdate = async () => {
+      assignSel.disabled = true;
+      try {
+        const upd = await adminUsersPost('admin_update_user', {
+          userId: P.state.preferences.userId,
+          targetUserId: targetUser.userId,
+          role: targetUser.role,
+          staffType: targetUser.staffType,
+          assignedStallId: nextStallId,
+          accountStatus: targetUser.accountStatus
+        });
+        if (!upd.ok) {
+          P.showToast(upd.reason || 'Could not update account.', 'alert-circle');
+          await fetchAndRenderAdminUsers();
+          return;
+        }
+        await fetchAndRenderAdminUsers();
+        P.showToast(nextStallId ? 'Stall assignment updated!' : 'Stall assignment removed.', 'check-circle');
+      } finally {
+        assignSel.disabled = false;
+      }
+    };
+
+    if (!nextStallId && targetUser.assignedStallId) {
+      const confirmed = await P.confirmDelete({
+        title: 'Remove Stall Assignment',
+        itemName: `${targetUser.name} (${targetUser.userId})`,
+        message: 'Removing this stall assignment will unassign the operator from managing their stall and reassign ownership to Admin.',
+        confirmLabel: 'Remove Assignment',
+        loadingLabel: 'Removing...',
+        onConfirm: runAssignmentUpdate
+      });
+      if (!confirmed) {
+        await fetchAndRenderAdminUsers();
+      }
+    } else {
+      await runAssignmentUpdate();
+    }
+  });
+
+  document.getElementById('admin-users-tbody')?.addEventListener('click', async (e) => {
+    const subBtn = e.target.closest('[data-toggle-stafftype]');
+    if (subBtn) {
+      const targetUser = cachedUsersList.find(u => u.userId === subBtn.dataset.toggleStafftype);
+      if (!targetUser) return;
+      P.setButtonLoading(subBtn, true, 'Updating...');
+      try {
+        const upd = await adminUsersPost('admin_update_user', {
+          userId: P.state.preferences.userId,
+          targetUserId: targetUser.userId,
+          role: 'STAFF',
+          staffType: subBtn.dataset.nextSubtype,
+          assignedStallId: targetUser.assignedStallId,
+          accountStatus: targetUser.accountStatus
+        });
+        if (!upd.ok) {
+          P.showToast(upd.reason || 'Could not update account.', 'alert-circle');
+          await fetchAndRenderAdminUsers();
+          return;
+        }
+        await fetchAndRenderAdminUsers();
+        P.showToast('Staff account type updated!', 'check-circle');
+      } finally {
+        P.setButtonLoading(subBtn, false);
+      }
+      return;
+    }
+
+    const statusBtn = e.target.closest('[data-toggle-user-status]');
+    if (statusBtn) {
+      const targetUser = cachedUsersList.find(u => u.userId === statusBtn.dataset.toggleUserStatus);
+      if (!targetUser) return;
+      P.setButtonLoading(statusBtn, true, 'Updating...');
+      try {
+        const upd = await adminUsersPost('admin_update_user', {
+          userId: P.state.preferences.userId,
+          targetUserId: targetUser.userId,
+          role: targetUser.role,
+          staffType: targetUser.staffType,
+          assignedStallId: targetUser.assignedStallId,
+          accountStatus: statusBtn.dataset.nextStatus
+        });
+        if (!upd.ok) {
+          P.showToast(upd.reason || 'Could not update account.', 'alert-circle');
+          await fetchAndRenderAdminUsers();
+          return;
+        }
+        await fetchAndRenderAdminUsers();
+        P.showToast(`Account ${statusBtn.dataset.nextStatus.toLowerCase()}.`, 'check-circle');
+      } finally {
+        P.setButtonLoading(statusBtn, false);
+      }
+      return;
+    }
+
+    const delBtn = e.target.closest('[data-delete-user]');
+    if (delBtn) {
+      const targetUserId = delBtn.dataset.deleteUser;
+      const targetUser = cachedUsersList.find(u => u.userId === targetUserId);
+      const displayLabel = targetUser ? `${targetUser.name} (${targetUser.role} · ${targetUser.userId})` : targetUserId;
+
+      P.confirmDelete({
+        title: 'Delete Account Permanently',
+        itemName: displayLabel,
+        message: 'Are you sure you want to permanently delete this account? Any stalls owned by this user will be reassigned to the Admin. This action cannot be undone.',
+        confirmLabel: 'Confirm Delete',
+        loadingLabel: 'Deleting...',
+        onConfirm: async () => {
+          const res = await fetch('admin_users_api.php?action=admin_delete_user', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'admin_delete_user',
+              userId: P.state.preferences.userId,
+              targetUserId
+            })
+          });
+          const data = await res.json();
+          if (!data || !data.ok) {
+            throw new Error((data && data.reason) || 'Could not delete account.');
+          }
+          await fetchAndRenderAdminUsers();
+          P.showToast('Account removed.', 'trash-2');
+        }
+      });
+    }
+  });
+
+  window.addEventListener('pupili:rolechange', fetchAndRenderAdminUsers);
+  fetchAndRenderAdminUsers();
 
   });
 })();

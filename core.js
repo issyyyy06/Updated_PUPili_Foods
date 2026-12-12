@@ -1658,7 +1658,120 @@
       refresh: renderGrid
     };
   }
+  
+  /* ------------------------------------------------------------------
+     GLOBAL BUTTON LOADING & CONFIRMATION DIALOG UTILITIES
+     ------------------------------------------------------------------ */
+  function setButtonLoading(btn, isLoading, loadingText = 'Processing...') {
+    if (!btn) return;
+    if (isLoading) {
+      if (btn.dataset.pupiliLoading === '1') return;
+      btn.dataset.pupiliLoading = '1';
+      btn.dataset.pupiliOrigHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.classList.add('is-loading');
+      btn.setAttribute('aria-busy', 'true');
+      btn.innerHTML = `<span class="pupili-btn-spinner" aria-hidden="true"></span><span>${escapeHTML(loadingText)}</span>`;
+    } else {
+      btn.disabled = false;
+      btn.classList.remove('is-loading');
+      btn.removeAttribute('aria-busy');
+      if (btn.dataset.pupiliOrigHtml !== undefined) {
+        btn.innerHTML = btn.dataset.pupiliOrigHtml;
+        delete btn.dataset.pupiliOrigHtml;
+      }
+      delete btn.dataset.pupiliLoading;
+      refreshIcons();
+    }
+  }
 
+  function confirmDelete({
+    title = 'Confirm Deletion',
+    itemName = '',
+    message = 'This action cannot be undone. Are you sure you want to permanently delete this record?',
+    confirmLabel = 'Confirm Delete',
+    loadingLabel = 'Deleting...',
+    onConfirm
+  }) {
+    return new Promise((resolve) => {
+      const existing = document.getElementById('pupili-confirm-delete-overlay');
+      if (existing) existing.remove();
+
+      const overlay = document.createElement('div');
+      overlay.id = 'pupili-confirm-delete-overlay';
+      overlay.className = 'modal-overlay pupili-confirm-overlay';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-labelledby', 'pupili-confirm-title');
+
+      overlay.innerHTML = `
+        <div class="pupili-confirm-card">
+          <div class="pupili-confirm-header">
+            <div class="pupili-confirm-icon" aria-hidden="true">
+              <i data-lucide="alert-triangle"></i>
+            </div>
+            <div>
+              <h3 id="pupili-confirm-title" class="pupili-confirm-title">${escapeHTML(title)}</h3>
+              ${itemName ? `<div class="pupili-confirm-target">${escapeHTML(itemName)}</div>` : ''}
+            </div>
+          </div>
+          <p class="pupili-confirm-message">${escapeHTML(message)}</p>
+          <div class="pupili-confirm-actions">
+            <button type="button" class="btn btn-secondary" id="pupili-confirm-cancel">Cancel</button>
+            <button type="button" class="btn btn-danger" id="pupili-confirm-submit">
+              <i data-lucide="trash-2"></i> ${escapeHTML(confirmLabel)}
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(overlay);
+      refreshIcons();
+
+      const cancelBtn = overlay.querySelector('#pupili-confirm-cancel');
+      const submitBtn = overlay.querySelector('#pupili-confirm-submit');
+      let busy = false;
+
+      const close = (result) => {
+        if (busy) return;
+        document.removeEventListener('keydown', onKeyDown);
+        overlay.remove();
+        resolve(result);
+      };
+
+      const onKeyDown = (e) => {
+        if (e.key === 'Escape') close(false);
+      };
+      document.addEventListener('keydown', onKeyDown);
+
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) close(false);
+      });
+      cancelBtn.addEventListener('click', () => close(false));
+
+      submitBtn.addEventListener('click', async () => {
+        if (busy) return;
+        busy = true;
+        cancelBtn.disabled = true;
+        setButtonLoading(submitBtn, true, loadingLabel);
+        try {
+          if (typeof onConfirm === 'function') {
+            await onConfirm();
+          }
+          busy = false;
+          close(true);
+        } catch (err) {
+          busy = false;
+          cancelBtn.disabled = false;
+          setButtonLoading(submitBtn, false);
+          showToast((err && err.message) || 'Deletion failed. Please try again.', 'alert-circle');
+        }
+      });
+
+      cancelBtn.focus();
+    });
+  }
+  
   function openPictureEditorModal({ type, id, onSaved }) {
     const isFood = type === 'food';
     const item = isFood
@@ -1715,29 +1828,26 @@
     overlay.querySelector('#pupili-pem-cancel').addEventListener('click', closeModal);
     overlay.querySelector('#pupili-pem-save').addEventListener('click', async (e) => {
       const btn = e.currentTarget;
-      btn.disabled = true;
-      btn.innerHTML = `<i data-lucide="loader-2"></i> Saving...`;
-      refreshIcons();
+      setButtonLoading(btn, true, 'Uploading...');
+      try {
+        const imgs = mgr.getImages();
+        const res = isFood ? await saveFoodImages(item.id, imgs) : await saveStallImages(item.id, imgs);
+        if (!res.ok) {
+          showToast(res.reason || 'Failed to save pictures.', 'alert-circle');
+          return;
+        }
+        closeModal();
+        showToast(res.message || 'Pictures saved!', 'check-circle');
 
-      const imgs = mgr.getImages();
-      const res = isFood ? await saveFoodImages(item.id, imgs) : await saveStallImages(item.id, imgs);
-      btn.disabled = false;
-      btn.innerHTML = `<i data-lucide="save"></i> Save Pictures to Supabase`;
-      refreshIcons();
-
-      if (!res.ok) {
-        showToast(res.reason || 'Failed to save pictures.', 'alert-circle');
-        return;
+        const detailHost = document.getElementById('pupili-detail-view-host');
+        if (detailHost && !detailHost.hidden) {
+          if (isFood) openFoodDetails(item.id, false);
+          else openStallDetails(item.id, false);
+        }
+        if (typeof onSaved === 'function') onSaved(res);
+      } finally {
+        setButtonLoading(btn, false);
       }
-      closeModal();
-      showToast(res.message || 'Pictures saved to Supabase!', 'check-circle');
-
-      const detailHost = document.getElementById('pupili-detail-view-host');
-      if (detailHost && !detailHost.hidden) {
-        if (isFood) openFoodDetails(item.id, false);
-        else openStallDetails(item.id, false);
-      }
-      if (typeof onSaved === 'function') onSaved(res);
     });
     refreshIcons();
   }
@@ -2064,20 +2174,25 @@
         e.preventDefault();
         e.stopImmediatePropagation();
       }
+      const submitBtn = settingsContainer.querySelector('button[type="submit"]') || (e && e.target && e.target.closest('button'));
       const { nameInp, budgetInp, zoneSel } = resolveSettingsInputs();
       const displayName = nameInp ? nameInp.value.trim() : state.preferences.displayName;
       const budgetCap = budgetInp ? Number(budgetInp.value) : state.preferences.budgetCap;
       const rawZone = zoneSel ? zoneSel.value : state.preferences.preferredZone;
       const preferredZone = rawZone === 'All Campus Zones' ? '' : rawZone;
 
-      const res = await saveProfilePreferencesToSupabase({ displayName, budgetCap, preferredZone });
-      if (!res.ok) {
-        showToast(res.reason || 'Could not save preferences.', 'alert-circle');
-        return;
+      setButtonLoading(submitBtn, true, 'Saving...');
+      try {
+        const res = await saveProfilePreferencesToSupabase({ displayName, budgetCap, preferredZone });
+        if (!res.ok) {
+          showToast(res.reason || 'Could not save preferences.', 'alert-circle');
+          return;
+        }
+        showToast(res.message, 'check-circle');
+      } finally {
+        setButtonLoading(submitBtn, false);
       }
-      showToast(res.message, 'check-circle');
     };
-
     if (settingsContainer.tagName === 'FORM') {
       settingsContainer.addEventListener('submit', handleSavePreferences, true);
     }
@@ -2357,6 +2472,7 @@
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const editId = Number(idInp.value || 0);
+        const submitBtn = form.querySelector('button[type="submit"]');
         const payload = {
           action: editId ? 'update' : 'create',
           id: editId || undefined,
@@ -2367,6 +2483,7 @@
           userEmail: state.preferences.email
         };
 
+        setButtonLoading(submitBtn, true, editId ? 'Updating...' : 'Publishing...');
         try {
           const res = await fetch(getApiUrl('announcements_api.php'), {
             method: 'POST',
@@ -2383,6 +2500,8 @@
           await fetchAnnouncementsFromSupabase();
         } catch (err) {
           showToast('Network error while saving announcement.', 'alert-circle');
+        } finally {
+          setButtonLoading(submitBtn, false);
         }
       });
     }
@@ -2407,6 +2526,7 @@
         const targetId = Number(btn.getAttribute('data-ann-toggle-status'));
         const curStatus = btn.getAttribute('data-current-status');
         const nextStatus = curStatus === 'PUBLISHED' ? 'UNPUBLISHED' : 'PUBLISHED';
+        setButtonLoading(btn, true, 'Updating...');
         try {
           const res = await fetch(getApiUrl('announcements_api.php?action=status'), {
             method: 'POST',
@@ -2429,36 +2549,42 @@
           await fetchAnnouncementsFromSupabase();
         } catch (err) {
           showToast('Network error updating announcement.', 'alert-circle');
+        } finally {
+          setButtonLoading(btn, false);
         }
       });
     });
 
     annSection.querySelectorAll('[data-ann-delete]').forEach(btn => {
-      btn.addEventListener('click', async () => {
+      btn.addEventListener('click', () => {
         const targetId = Number(btn.getAttribute('data-ann-delete'));
-        if (!window.confirm('Are you sure you want to permanently delete this announcement?')) return;
-        try {
-          const res = await fetch(getApiUrl('announcements_api.php?action=delete'), {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              action: 'delete',
-              id: targetId,
-              userId: state.preferences.userId,
-              userEmail: state.preferences.email
-            })
-          });
-          const data = await res.json();
-          if (!res.ok || !data || !data.ok) {
-            showToast((data && data.reason) || 'Failed to delete announcement.', 'alert-circle');
-            return;
+        const annItem = state.announcements.find(a => Number(a.id) === targetId);
+        confirmDelete({
+          title: 'Delete Announcement',
+          itemName: annItem ? annItem.title : `Announcement #${targetId}`,
+          message: 'Are you sure you want to permanently delete this announcement from the campus feed? This action cannot be undone.',
+          confirmLabel: 'Confirm Delete',
+          loadingLabel: 'Deleting...',
+          onConfirm: async () => {
+            const res = await fetch(getApiUrl('announcements_api.php?action=delete'), {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                action: 'delete',
+                id: targetId,
+                userId: state.preferences.userId,
+                userEmail: state.preferences.email
+              })
+            });
+            const data = await res.json();
+            if (!res.ok || !data || !data.ok) {
+              throw new Error((data && data.reason) || 'Failed to delete announcement.');
+            }
+            showToast('Announcement deleted.', 'trash-2');
+            await fetchAnnouncementsFromSupabase();
           }
-          showToast('Announcement deleted.', 'trash-2');
-          await fetchAnnouncementsFromSupabase();
-        } catch (err) {
-          showToast('Network error deleting announcement.', 'alert-circle');
-        }
+        });
       });
     });
   }
@@ -2532,9 +2658,11 @@
     const mainImg = imgs[0] || PLACEHOLDER_IMG(food.name);
     const commImg1 = imgs[1] || imgs[0] || PLACEHOLDER_IMG(`${food.id}-comm-1`, 360, 260);
     const commImg2 = imgs[2] || imgs[0] || PLACEHOLDER_IMG(`${food.id}-comm-2`, 360, 260);
+    const descText = String(food.description || 'Freshly prepared campus favorite.').trim();
+    const hasMoreDesc = descText.length > 90;
 
     return `
-      <article class="card food-card pupili-3d-card" data-food-id="${escapeHTML(food.id)}">
+      <article class="card food-card pupili-3d-card uniform-listing-card" data-food-id="${escapeHTML(food.id)}">
         <div class="food-media" data-open-food="${escapeHTML(food.id)}" style="cursor:pointer;">
           <div class="media-3d-stage">
             <div class="media-3d-stack">
@@ -2553,7 +2681,7 @@
             <div class="media-3d-preview">
               <span class="preview-kicker">${escapeHTML(food.category)} · ${isAvailable ? 'Available' : 'Sold Out'}</span>
               <div class="preview-title">${escapeHTML(food.name)}</div>
-              <div class="preview-meta">${escapeHTML(stall ? stall.name : 'Campus Stall')}<br>${escapeHTML(food.description)}</div>
+              <div class="preview-meta line-clamp-3">${escapeHTML(stall ? stall.name : 'Campus Stall')}<br>${escapeHTML(descText)}</div>
               <div class="preview-Footer">
                 <span>₱${Number(food.price)}</span>
                 <span>★ ${ratingInfo.count ? ratingInfo.avg.toFixed(1) : 'New'} (${ratingInfo.count})</span>
@@ -2566,12 +2694,15 @@
           </button>
         </div>
         <div class="food-body">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <div class="card-meta-header">
             <span class="verify-badge ${isAvailable ? 'verified' : 'review'}">${isAvailable ? 'Available' : 'Unavailable'}</span>
-            <small class="muted">${escapeHTML(stall ? stall.name : 'Campus Stall')}</small>
+            <small class="muted card-stall-label">${escapeHTML(stall ? stall.name : 'Campus Stall')}</small>
           </div>
-          <span class="food-name" data-open-food="${escapeHTML(food.id)}" style="cursor:pointer;">${escapeHTML(food.name)}</span>
-          <span class="food-meta">${escapeHTML(food.description)}</span>
+          <h3 class="food-name card-title-clamp" data-open-food="${escapeHTML(food.id)}" style="cursor:pointer;" title="${escapeHTML(food.name)}">${escapeHTML(food.name)}</h3>
+          <div class="card-desc-wrap">
+            <p class="food-meta card-desc-clamp">${escapeHTML(descText)}</p>
+            ${hasMoreDesc ? `<button type="button" class="card-see-more-btn" data-open-food="${escapeHTML(food.id)}">See More</button>` : ''}
+          </div>
           <div class="food-bottom">
             <span class="price-tag">₱${Number(food.price)}</span>
             ${starBadgeHTML(ratingInfo)}
@@ -2595,9 +2726,11 @@
     const imgUrl = imgs[0] || PLACEHOLDER_IMG(`stall-${stall.id}-${stall.name}`);
     const commImg1 = imgs[1] || imgs[0] || PLACEHOLDER_IMG(`stall-${stall.id}-comm-1`, 400, 260);
     const commImg2 = imgs[2] || imgs[0] || PLACEHOLDER_IMG(`stall-${stall.id}-comm-2`, 400, 260);
+    const descText = String(stall.description || stall.landmarkDirections || 'Campus food stall serving PUPians.').trim();
+    const hasMoreDesc = descText.length > 90;
 
     return `
-      <article class="card stall-card pupili-3d-card" data-stall-id="${escapeHTML(stall.id)}">
+      <article class="card stall-card pupili-3d-card uniform-listing-card" data-stall-id="${escapeHTML(stall.id)}">
         <div class="stall-media" data-open-stall="${escapeHTML(stall.id)}" style="cursor:pointer;">
           <div class="media-3d-stage">
             <div class="media-3d-stack">
@@ -2616,7 +2749,7 @@
             <div class="media-3d-preview">
               <span class="preview-kicker">${escapeHTML(stall.category)} · ${escapeHTML(stall.status)}</span>
               <div class="preview-title">${escapeHTML(stall.name)}</div>
-              <div class="preview-meta">${escapeHTML(stall.location)} · ${escapeHTML(stall.openTime)}–${escapeHTML(stall.closeTime)}<br>${escapeHTML(stall.landmarkDirections || stall.description)}</div>
+              <div class="preview-meta line-clamp-3">${escapeHTML(stall.location)} · ${escapeHTML(stall.openTime)}–${escapeHTML(stall.closeTime)}<br>${escapeHTML(stall.landmarkDirections || descText)}</div>
               <div class="preview-Footer">
                 <span>Avg ₱${Number(stall.avgPrice)}</span>
                 <span>★ ${ratingInfo.count ? ratingInfo.avg.toFixed(1) : 'New'} (${ratingInfo.count})</span>
@@ -2630,14 +2763,16 @@
           </button>
         </div>
         <div class="stall-body">
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <div class="card-meta-header">
             <span class="verify-badge ${isOpen ? 'verified' : 'community'}"><i data-lucide="badge-check" style="width:12px;height:12px;"></i> ${escapeHTML(stall.category)}</span>
             ${stall.isHiddenGem ? `<span class="verify-badge review"><i data-lucide="sparkles" style="width:11px;height:11px;"></i> Hidden Spot</span>` : ''}
           </div>
-          <span class="stall-name" data-open-stall="${escapeHTML(stall.id)}" style="cursor:pointer;">${escapeHTML(stall.name)}</span>
-          <span class="stall-meta-row"><i data-lucide="map-pin"></i> ${escapeHTML(stall.location)}</span>
-          ${stall.landmarkDirections ? `<span class="stall-meta-row"><i data-lucide="compass"></i> ${escapeHTML(stall.landmarkDirections)}</span>` : ''}
-          <span class="stall-meta-row"><i data-lucide="clock"></i> ${escapeHTML(stall.openTime)} – ${escapeHTML(stall.closeTime)}</span>
+          <h3 class="stall-name card-title-clamp" data-open-stall="${escapeHTML(stall.id)}" style="cursor:pointer;" title="${escapeHTML(stall.name)}">${escapeHTML(stall.name)}</h3>
+          <span class="stall-meta-row"><i data-lucide="map-pin"></i> ${escapeHTML(stall.location)} · ${escapeHTML(stall.openTime)}–${escapeHTML(stall.closeTime)}</span>
+          <div class="card-desc-wrap">
+            <p class="stall-desc-preview card-desc-clamp">${escapeHTML(descText)}</p>
+            ${hasMoreDesc ? `<button type="button" class="card-see-more-btn" data-open-stall="${escapeHTML(stall.id)}">See More</button>` : ''}
+          </div>
           <div class="stall-bottom">
             <span class="price-tag">Avg ₱${Number(stall.avgPrice)}</span>
             ${starBadgeHTML(ratingInfo)}
@@ -2807,17 +2942,19 @@
       const anon = form.querySelector('input[name="anon"]').checked;
       const submitBtn = form.querySelector('button[type="submit"]');
 
-      if (submitBtn) submitBtn.disabled = true;
-      const res = await submitTargetRating({ targetType, targetId, overall, comment, anon });
-      if (submitBtn) submitBtn.disabled = false;
-
-      if (!res.ok) {
-        showToast(res.reason || 'Could not submit rating.', 'alert-circle');
-        return;
+      setButtonLoading(submitBtn, true, 'Saving...');
+      try {
+        const res = await submitTargetRating({ targetType, targetId, overall, comment, anon });
+        if (!res.ok) {
+          showToast(res.reason || 'Could not submit rating.', 'alert-circle');
+          return;
+        }
+        showToast(res.message, 'star');
+        if (targetType === 'food') openFoodDetails(targetId, false);
+        else openStallDetails(targetId, false);
+      } finally {
+        setButtonLoading(submitBtn, false);
       }
-      showToast(res.message, 'star');
-      if (targetType === 'food') openFoodDetails(targetId, false);
-      else openStallDetails(targetId, false);
     });
   }
 
@@ -4039,7 +4176,9 @@
     LS_KEYS,
     runUnit8PersistenceTests,
     runUnit9DashboardVerificationTests,
-    runUnit10QualitySuite
+    runUnit10QualitySuite,
+    setButtonLoading,
+    confirmDelete
   };
 
   // Intercept Stall CRUD & Suggestions/Feedbacks lsSet to persist directly to Supabase

@@ -94,9 +94,9 @@
     }
 
     const roleLabel = prefs.role === 'STAFF'
-       ? `Staff (${prefs.staffType === 'STALL_OPERATOR' ? 'Stall Operator' : 'Moderator'})`
+      ? `Staff (${prefs.staffType === 'STALL_OPERATOR' ? 'Stall Operator' : 'Moderator'})`
       : (prefs.role || 'USER');
-      document.getElementById('account-role-badge').textContent = roleLabel;
+    document.getElementById('account-role-badge').textContent = roleLabel;
 
     P.refreshIcons();
   }
@@ -108,36 +108,48 @@
     window.addEventListener('pupili:rolechange', renderAccount);
     window.addEventListener('pupili:suggestions-updated', renderAccount);
     window.addEventListener('pupili:feedbacks-updated', renderAccount);
+    window.addEventListener('pupili:profile-updated', renderAccount);
 
     const form = document.getElementById('profile-prefs-form');
-    if (form) {
-      form.addEventListener('submit', (e) => {
+    if (form && !form.dataset.supabaseProfileWired) {
+      form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const newName = document.getElementById('pref-display-name').value.trim();
         const newBudget = Number(document.getElementById('pref-budget-cap').value) || 65;
         const newZone = document.getElementById('pref-campus-zone').value;
+        const submitBtn = form.querySelector('button[type="submit"]');
 
         if (newName.length < 2) {
           P.showToast('Display name must be at least 2 characters.', 'alert-circle');
           return;
         }
 
-        P.state.preferences.displayName = newName;
-        P.state.preferences.budgetCap = Math.min(Math.max(newBudget, 20), 1000);
-        P.state.preferences.preferredZone = newZone;
-        P.saveState();
-
-        const sess = P.lsGet(P.LS_KEYS.session, { loggedIn: true });
-        sess.displayName = newName;
-        P.lsSet(P.LS_KEYS.session, sess);
-
-        const acc = P.lsGet(P.LS_KEYS.account, {});
-        acc.name = newName;
-        P.lsSet(P.LS_KEYS.account, acc);
-
-        P.syncShellUI();
-        renderAccount();
-        P.showToast('Profile and meal budget preferences saved!', 'check-circle');
+        P.setButtonLoading(submitBtn, true, 'Saving...');
+        try {
+          if (typeof P.saveProfilePreferencesToSupabase === 'function') {
+            const res = await P.saveProfilePreferencesToSupabase({
+              displayName: newName,
+              budgetCap: Math.min(Math.max(newBudget, 20), 1000),
+              preferredZone: newZone
+            });
+            if (!res.ok) {
+              P.showToast(res.reason || 'Could not save preferences.', 'alert-circle');
+              return;
+            }
+            renderAccount();
+            P.showToast(res.message || 'Profile and meal budget preferences saved!', 'check-circle');
+          } else {
+            P.state.preferences.displayName = newName;
+            P.state.preferences.budgetCap = Math.min(Math.max(newBudget, 20), 1000);
+            P.state.preferences.preferredZone = newZone;
+            P.saveState();
+            P.syncShellUI();
+            renderAccount();
+            P.showToast('Profile and meal budget preferences saved!', 'check-circle');
+          }
+        } finally {
+          P.setButtonLoading(submitBtn, false);
+        }
       });
     }
 

@@ -1,23 +1,11 @@
 /* ==========================================================================
-   PUPili Foods — stalls.js (Complete Master File)
-   Connects stalls.html to core.js (Units 4–10) + Leaflet Map Integration
+   PUPili Foods — stalls.js
+   Handles Stalls Explorer, Google Maps & Street View Integration,
+   Pop-up Modal Stall Submission, and Persistence/Audit Logs
    ========================================================================== */
 (function () {
   'use strict';
-
-  let P = null;
-  let searchDebounce;
-  let leafletMap = null;
-  let leafletMarkers = [];
-  let stallPhotoMgr = null;
-
-  const explorerState = {
-    query: '',
-    filters: { category: '', location: '', status: '', minPrice: '', maxPrice: '', hiddenGemOnly: false, openNowOnly: false },
-    sort: { field: 'name', dir: 'asc' },
-    page: 1,
-    pageSize: 5
-  };
+  const P = window.PUPILI;
 
   function esc(str) {
     if (P && typeof P.escapeHTML === 'function') return P.escapeHTML(str);
@@ -26,59 +14,45 @@
     }[m]));
   }
 
+  let explorerState = {
+    query: '',
+    category: 'ALL',
+    location: 'ALL',
+    status: 'ALL',
+    maxPrice: '',
+    sortBy: 'name-asc',
+    page: 1,
+    pageSize: 6
+  };
+
+  let searchDebounce = null;
+  let stallPhotoMgr = null;
+
+  /* ------------------------------------------------------------------
+     1. GOOGLE MAPS INTERACTIVE CAMPUS DIRECTORY
+     ------------------------------------------------------------------ */
+  function initCampusMap(recordsList) {
+    if (P && P.maps && typeof P.maps.init === 'function') {
+      P.maps.init('leaflet-map', recordsList || P.state.records);
+    }
+  }
+
+  function updateMapMarkers(filteredRecords) {
+    if (P && P.maps && typeof P.maps.renderMarkers === 'function') {
+      P.maps.renderMarkers('leaflet-map', filteredRecords);
+    }
+  }
+
   function statusActionLabel(from, to) {
     const map = {
       'PENDING>REVIEW': 'Submitted for review',
+      'PENDING>ACTIVE': 'Approved',
       'REVIEW>ACTIVE': 'Approved',
-      'REVIEW>PENDING': 'Returned for correction',
+      'REVIEW>PENDING': 'Returned to pending',
       'ACTIVE>SUSPENDED': 'Suspended',
-      'ACTIVE>ARCHIVED': 'Closed',
-      'SUSPENDED>ACTIVE': 'Reinstated',
-      'SUSPENDED>ARCHIVED': 'Closed permanently'
+      'SUSPENDED>ACTIVE': 'Reinstated'
     };
-    return map[from + '>' + to] || 'Status changed';
-  }
-
-  /* ------------------------------------------------------------------
-     1. LEAFLET MAP INITIALIZATION & MARKER SYNC
-     ------------------------------------------------------------------ */
-  function initLeafletMap() {
-    const mapContainer = document.getElementById('leaflet-map');
-    if (!mapContainer || !window.L) return;
-
-    if (window.PUPILI && window.PUPILI.maps) {
-  window.PUPILI.maps.init('campus-map', window.PUPILI.state.records);
-    }
-    }
-  
-
-  function updateMapMarkers(filteredRecords) {
-    if (!leafletMap || !window.L) return;
-
-    leafletMarkers.forEach(m => leafletMap.removeLayer(m));
-    leafletMarkers = [];
-
-    filteredRecords.forEach(r => {
-      const lat = Number(r.lat) || 14.5995;
-      const lng = Number(r.lng) || 121.0075;
-      const ratingInfo = P.getStallRatingSummary(r.id);
-
-      const marker = L.marker([lat, lng]).addTo(leafletMap);
-      marker.bindPopup(`
-        <div style="font-family:Inter,sans-serif;font-size:13px;line-height:1.4;max-width:200px;">
-          <strong style="color:#7c1f2d;font-size:14px;">${esc(r.name)}</strong><br>
-          <span style="color:#6f6b74;">${esc(r.location)}</span><br>
-          <strong>₱${Number(r.avgPrice)}</strong> · ★ ${ratingInfo.avg.toFixed(1)}<br>
-          <span style="font-size:11px;color:#3d6ea8;">${esc(r.landmarkDirections || r.description.slice(0, 50))}</span>
-        </div>
-      `);
-      leafletMarkers.push(marker);
-    });
-
-    if (filteredRecords.length > 0 && leafletMarkers.length > 0) {
-      const group = L.featureGroup(leafletMarkers);
-      leafletMap.fitBounds(group.getBounds().pad(0.1));
-    }
+    return map[`${from}>${to}`] || `${from} to ${to}`;
   }
 
   /* ------------------------------------------------------------------
@@ -86,7 +60,7 @@
      ------------------------------------------------------------------ */
   function renderRecordRow(record) {
     const row = document.createElement('article');
-    row.className = 'record-row';
+    row.className = 'record-row uniform-listing-card';
 
     const role = P.state.preferences.role;
     const userId = P.state.preferences.userId;
@@ -100,7 +74,7 @@
     const imgs = P.getStallImages(record);
     const canEditPics = P.canManagePictures('stall', record.id);
 
-    let actionsHTML = '';
+    let actionsHTML = `<button type="button" class="btn btn-primary btn-small" data-open-stall="${record.id}"><i data-lucide="store"></i> View Stall</button>`;
     if (canEdit) {
       actionsHTML += `<button type="button" class="btn btn-secondary btn-small" data-action="edit" data-id="${record.id}"><i data-lucide="pencil"></i> Edit</button>`;
     }
@@ -113,7 +87,7 @@
           ${nextStatuses.map(s => `<option value="${s}">${s}</option>`).join('')}
         </select>
         <button type="button" class="btn btn-primary btn-small" data-action="status" data-id="${record.id}">Update</button>`;
-    } else if (!canStatus) {
+    } else if (!canStatus && (role === 'ADMIN' || role === 'STAFF')) {
       actionsHTML += `<span class="forbidden-msg">${record.status === 'ARCHIVED' ? 'Archived (terminal)' : 'View-only status'}</span>`;
     }
     if (canArch && record.status !== 'ARCHIVED' && (record.status === 'ACTIVE' || record.status === 'SUSPENDED')) {
@@ -130,6 +104,8 @@
     const imgUrl = imgs[0] || P.PLACEHOLDER_IMG(`stall-${record.id}-${record.name}`);
     const commImg1 = imgs[1] || imgs[0] || P.PLACEHOLDER_IMG(`stall-${record.id}-comm-1`, 400, 260);
     const commImg2 = imgs[2] || imgs[0] || P.PLACEHOLDER_IMG(`stall-${record.id}-comm-2`, 400, 260);
+    const descText = String(record.description || record.landmarkDirections || 'Campus food stall serving PUPians.').trim();
+    const hasLongDesc = descText.length > 95;
 
     row.innerHTML = `
       <div class="record-media" data-open-stall="${record.id}" style="cursor:pointer;">
@@ -151,7 +127,7 @@
           <div class="media-3d-preview">
             <span class="preview-kicker">${esc(record.category)} &middot; ${esc(record.status)}</span>
             <div class="preview-title">${esc(record.name)}</div>
-            <div class="preview-meta">${esc(record.location)} &middot; ${esc(record.openTime)}–${esc(record.closeTime)}<br>${esc(record.landmarkDirections || record.description)}</div>
+            <div class="preview-meta line-clamp-3">${esc(record.location)} &middot; ${esc(record.openTime)}–${esc(record.closeTime)}<br>${esc(record.landmarkDirections || descText)}</div>
             <div class="preview-Footer">
               <span>Avg ₱${Number(record.avgPrice)}</span>
               <span>★ ${ratingInfo.avg.toFixed(1)}</span>
@@ -167,152 +143,162 @@
       </div>
       <div class="record-body">
         <div class="record-row-top">
-          <div>
+          <div style="min-width:0;flex:1;">
             <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
               <span class="verify-badge ${record.status === 'ACTIVE' ? 'verified' : 'community'}">
                 <i data-lucide="tag" style="width:11px;height:11px;"></i> ${esc(record.category)}
               </span>
               ${record.isHiddenGem ? `<span class="verify-badge review"><i data-lucide="sparkles" style="width:11px;height:11px;"></i> Hidden Spot</span>` : ''}
             </div>
-            <h3 style="margin-top:4px;">${esc(record.name)}</h3>
+            <h3 class="card-title-clamp" data-open-stall="${record.id}" style="margin-top:4px;cursor:pointer;" title="${esc(record.name)}">${esc(record.name)}</h3>
           </div>
-          <span class="price-tag" style="font-size:1.05rem;">₱${Number(record.avgPrice)}</span>
+          <span class="price-tag" style="font-size:1.05rem;flex-shrink:0;">₱${Number(record.avgPrice)}</span>
         </div>
 
         <div class="record-meta-list">
           <div class="record-meta"><i data-lucide="map-pin"></i> <span>${esc(record.location)}</span></div>
-          ${record.landmarkDirections ? `<div class="record-meta"><i data-lucide="compass"></i> <span><strong>Freshman Guide:</strong> ${esc(record.landmarkDirections)}</span></div>` : ''}
-          <div class="record-meta"><i data-lucide="clock"></i> <span>${esc(record.openTime)} – ${esc(record.closeTime)} &middot; Walk: ~${Number(record.walkingMins || 3)} mins from gate</span></div>
+          <div class="record-meta"><i data-lucide="clock"></i> <span>${esc(record.openTime)} – ${esc(record.closeTime)} &middot; Walk: ~${Number(record.walkingMins || 3)} mins</span></div>
         </div>
 
-        <p class="record-desc">${esc(record.description)}</p>
+        <div class="card-desc-wrap">
+          <p class="record-desc card-desc-clamp">${esc(descText)}</p>
+          ${hasLongDesc ? `<button type="button" class="card-see-more-btn" data-open-stall="${record.id}">See More</button>` : ''}
+        </div>
+
         ${record.status === 'SUSPENDED' && record.reasonForSuspension
           ? `<div class="suspension-note"><strong>Suspension reason:</strong> ${esc(record.reasonForSuspension)}</div>`
           : ''}
 
         <div class="record-actions">${actionsHTML}</div>
-        <details class="history-log">
-          <summary>Status history (${(record.history || []).length})</summary>
-          <ul>${historyHTML}</ul>
-        </details>
+        ${(role === 'ADMIN' || role === 'STAFF') ? `
+          <details class="history-log">
+            <summary>Status history (${(record.history || []).length})</summary>
+            <ul>${historyHTML}</ul>
+          </details>
+        ` : ''}
       </div>
     `;
     return row;
   }
 
   function renderExplorer() {
-    const result = P.computePipeline(P.state.records, explorerState);
-    explorerState.page = result.clampedPage;
+    let baseList = P.state.records.slice();
+    if (explorerState.maxPrice !== '' && !Number.isNaN(Number(explorerState.maxPrice))) {
+      const cap = Number(explorerState.maxPrice);
+      baseList = baseList.filter(r => Number(r.avgPrice) <= cap);
+    }
 
-    document.querySelectorAll('#stall-category-chips [data-cat-chip]').forEach(chip => {
-      chip.classList.toggle('active', chip.dataset.catChip === explorerState.filters.category);
+    const result = P.applyFilters(baseList, explorerState);
+
+    let finalFiltered = P.state.records.filter(r => {
+      if (explorerState.maxPrice !== '' && !Number.isNaN(Number(explorerState.maxPrice))) {
+        if (Number(r.avgPrice) > Number(explorerState.maxPrice)) return false;
+      }
+      if (explorerState.category !== 'ALL' && r.category !== explorerState.category) return false;
+      if (explorerState.location !== 'ALL' && r.location !== explorerState.location) return false;
+      if (explorerState.status !== 'ALL' && r.status !== explorerState.status) return false;
+      if (!P.matchesQuery(r, explorerState.query)) return false;
+      return true;
     });
 
-    const summary = document.getElementById('result-summary');
-    if (summary) {
-      if (result.total === 0) {
-        summary.textContent = 'Showing 0 of 0 matching records.';
+    const summaryEl = document.getElementById('result-summary');
+    if (summaryEl) {
+      const total = result.totalItems;
+      const start = total === 0 ? 0 : (result.page - 1) * result.pageSize + 1;
+      const end = Math.min(total, result.page * result.pageSize);
+      summaryEl.textContent = `Showing ${start}–${end} of ${total} stalls` +
+        (explorerState.maxPrice ? ` (within ₱${explorerState.maxPrice} budget)` : '');
+    }
+
+    const listEl = document.getElementById('record-list');
+    const emptyEl = document.getElementById('empty-state');
+    if (listEl && emptyEl) {
+      listEl.innerHTML = '';
+      if (result.items.length === 0) {
+        emptyEl.hidden = false;
       } else {
-        const start = (explorerState.page - 1) * explorerState.pageSize + 1;
-        const end = Math.min(start + explorerState.pageSize - 1, result.total);
-        summary.textContent = `Showing ${start}–${end} of ${result.total} matching records (Page ${explorerState.page} of ${result.totalPages}).`;
+        emptyEl.hidden = true;
+        result.items.forEach(rec => listEl.appendChild(renderRecordRow(rec)));
       }
     }
 
-    const list = document.getElementById('record-list');
-    if (list) {
-      list.innerHTML = '';
-      if (result.pageItems.length === 0) {
-        list.innerHTML = `<p class="empty-state" style="grid-column:1/-1;">No stalls match your current filters.<br><span>Try clearing your search or resetting the filters above.</span></p>`;
-      } else {
-        result.pageItems.forEach(r => list.appendChild(renderRecordRow(r)));
+    // Pagination buttons
+    const pagEl = document.getElementById('pagination');
+    if (pagEl) {
+      pagEl.innerHTML = '';
+      if (result.totalPages > 1) {
+        const prev = document.createElement('button');
+        prev.type = 'button';
+        prev.innerHTML = '<i data-lucide="chevron-left" style="width:15px;height:15px;"></i> Prev';
+        prev.disabled = explorerState.page <= 1;
+        prev.addEventListener('click', () => { explorerState.page--; renderExplorer(); });
+        pagEl.appendChild(prev);
+
+        for (let i = 1; i <= result.totalPages; i++) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = String(i);
+          if (i === result.page) b.setAttribute('aria-current', 'true');
+          b.addEventListener('click', () => { explorerState.page = i; renderExplorer(); });
+          pagEl.appendChild(b);
+        }
+
+        const next = document.createElement('button');
+        next.type = 'button';
+        next.innerHTML = 'Next <i data-lucide="chevron-right" style="width:15px;height:15px;"></i>';
+        next.disabled = explorerState.page >= result.totalPages;
+        next.addEventListener('click', () => { explorerState.page++; renderExplorer(); });
+        pagEl.appendChild(next);
       }
-    }
-
-    const pager = document.getElementById('pagination');
-    if (pager) {
-      pager.innerHTML = '';
-
-      const prev = document.createElement('button');
-      prev.type = 'button';
-      prev.innerHTML = `<i data-lucide="chevron-left" style="width:15px;height:15px;"></i> Prev`;
-      prev.disabled = explorerState.page <= 1;
-      prev.addEventListener('click', () => {
-        explorerState.page -= 1;
-        renderExplorer();
-      });
-      pager.appendChild(prev);
-
-      for (let p = 1; p <= result.totalPages; p++) {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = String(p);
-        if (p === explorerState.page) b.setAttribute('aria-current', 'true');
-        b.addEventListener('click', () => {
-          explorerState.page = p;
-          renderExplorer();
-        });
-        pager.appendChild(b);
-      }
-
-      const next = document.createElement('button');
-      next.type = 'button';
-      next.innerHTML = `Next <i data-lucide="chevron-right" style="width:15px;height:15px;"></i>`;
-      next.disabled = explorerState.page >= result.totalPages;
-      next.addEventListener('click', () => {
-        explorerState.page += 1;
-        renderExplorer();
-      });
-      pager.appendChild(next);
     }
 
     // Update map markers with filtered dataset
-    const matchedFiltered = P.state.records.filter(r => P.matchesQuery(r, explorerState.query));
-    const finalFiltered = P.applyFilters(matchedFiltered, explorerState.filters);
     updateMapMarkers(finalFiltered);
 
     P.refreshIcons();
   }
 
   function renderAll() {
-    P.syncShellUI();
     renderExplorer();
   }
 
   /* ------------------------------------------------------------------
-     3. UNIT 4 - Pop-up Modal Form Wiring
+     3. UNIT 4 Pop-up Modal Form Wiring
      ------------------------------------------------------------------ */
-  function showErrors(errors) {
-    document.querySelectorAll('[data-error-for]').forEach(el => { el.textContent = ''; });
+  function clearFormErrors() {
     document.querySelectorAll('#stall-form .field').forEach(f => f.classList.remove('has-error'));
+    document.querySelectorAll('#stall-form .field-error').forEach(e => { e.textContent = ''; });
+    const summary = document.getElementById('error-summary');
+    if (summary) summary.hidden = true;
+  }
 
+  function showErrors(errors) {
+    clearFormErrors();
+    const keys = Object.keys(errors);
     const summary = document.getElementById('error-summary');
     const list = document.getElementById('error-summary-list');
     if (!summary || !list) return;
     list.innerHTML = '';
-
-    const keys = Object.keys(errors);
     keys.forEach(field => {
-      const msg = errors[field];
-      const box = document.querySelector(`[data-error-for="${field}"]`);
-      if (box) box.textContent = msg;
-      const wrap = document.getElementById('field-' + field);
-      if (wrap) wrap.classList.add('has-error');
-
+      const errEl = document.getElementById(`err-${field}`);
+      if (errEl) {
+        errEl.textContent = errors[field];
+        errEl.closest('.field').classList.add('has-error');
+      }
       const li = document.createElement('li');
       const a = document.createElement('a');
-      a.href = '#' + field;
-      a.textContent = msg;
+      a.href = `#${field}`;
+      a.textContent = errors[field];
       a.addEventListener('click', (e) => {
         e.preventDefault();
-        const input = document.getElementById(field);
-        if (input) input.focus();
+        const target = document.getElementById(field);
+        if (target) target.focus();
       });
       li.appendChild(a);
       list.appendChild(li);
     });
-
-    summary.hidden = keys.length === 0;
+    summary.hidden = false;
+    summary.focus();
   }
 
   function openStallModal() {
@@ -326,119 +312,117 @@
   function closeStallModal() {
     const modal = document.getElementById('stall-form-modal');
     if (modal) modal.hidden = true;
-    showErrors({});
   }
 
   function canCurrentUserUploadStallPhotos(record) {
-    if (!P) return false;
-    if (record) return P.canManagePictures('stall', record.id);
-    const prefs = P.state.preferences || {};
-    return prefs.role === 'ADMIN' || (prefs.role === 'STAFF' && prefs.staffType === 'STALL_OPERATOR');
+    const role = P.state.preferences.role;
+    const userId = P.state.preferences.userId;
+    if (role === 'ADMIN') return true;
+    if (role === 'STAFF' && P.state.preferences.staffType === 'STALL_OPERATOR') {
+      if (!record) return true;
+      return record.ownerId === userId || Number(P.state.preferences.assignedStallId) === Number(record.id);
+    }
+    return false;
   }
 
   function resetForm() {
     const form = document.getElementById('stall-form');
     if (form) form.reset();
-    const heading = document.getElementById('form-heading');
-    if (heading) heading.textContent = 'Add a Stall';
-    const editingId = document.getElementById('editing-id');
-    if (editingId) editingId.value = '';
+    const editId = document.getElementById('editing-id');
+    if (editId) editId.value = '';
+    const title = document.getElementById('form-modal-title');
+    if (title) title.textContent = 'Add / Submit a Food Stall';
     const submitBtn = document.getElementById('submit-btn');
     if (submitBtn) submitBtn.innerHTML = `<i data-lucide="check"></i> Save Stall`;
-    const reasonField = document.getElementById('field-reasonForSuspension');
+    const reasonField = document.getElementById('field-reason');
     if (reasonField) reasonField.classList.remove('active');
     const photoField = document.getElementById('field-stall-photos');
     if (photoField) photoField.hidden = !canCurrentUserUploadStallPhotos(null);
     if (stallPhotoMgr) stallPhotoMgr.setImages([]);
-    showErrors({});
+    clearFormErrors();
   }
 
   function fillFormForEdit(record) {
-    const heading = document.getElementById('form-heading');
-    if (heading) heading.textContent = `Edit Stall: ${record.name}`;
-    const editingId = document.getElementById('editing-id');
-    if (editingId) editingId.value = record.id;
-    const nameEl = document.getElementById('name');
-    if (nameEl) nameEl.value = record.name;
-    const catEl = document.getElementById('category');
-    if (catEl) catEl.value = record.category;
-    const locEl = document.getElementById('location');
-    if (locEl) locEl.value = record.location;
-    const priceEl = document.getElementById('avgPrice');
-    if (priceEl) priceEl.value = record.avgPrice;
-    const phoneEl = document.getElementById('contactNumber');
-    if (phoneEl) phoneEl.value = record.contactNumber;
-    const openEl = document.getElementById('openTime');
-    if (openEl) openEl.value = record.openTime;
-    const closeEl = document.getElementById('closeTime');
-    if (closeEl) closeEl.value = record.closeTime;
-    const landmarkEl = document.getElementById('landmarkDirections');
-    if (landmarkEl) landmarkEl.value = record.landmarkDirections || '';
-    const statusEl = document.getElementById('status');
-    if (statusEl) statusEl.value = record.status;
-    const descEl = document.getElementById('description');
-    if (descEl) descEl.value = record.description;
-    const reasonEl = document.getElementById('reasonForSuspension');
-    if (reasonEl) reasonEl.value = record.reasonForSuspension || '';
-    const termsEl = document.getElementById('acceptedTerms');
-    if (termsEl) termsEl.checked = true;
+    clearFormErrors();
+    document.getElementById('editing-id').value = record.id;
+    document.getElementById('name').value = record.name;
+    document.getElementById('category').value = record.category;
+    document.getElementById('location').value = record.location;
+    document.getElementById('avgPrice').value = record.avgPrice;
+    document.getElementById('contactNumber').value = record.contactNumber;
+    document.getElementById('openTime').value = record.openTime;
+    document.getElementById('closeTime').value = record.closeTime;
+    document.getElementById('landmarkDirections').value = record.landmarkDirections || '';
+    document.getElementById('status').value = record.status;
+    document.getElementById('description').value = record.description;
+    document.getElementById('reasonForSuspension').value = record.reasonForSuspension || '';
+    document.getElementById('acceptedTerms').checked = true;
+
+    const reasonField = document.getElementById('field-reason');
+    if (reasonField) {
+      if (record.status === 'SUSPENDED') reasonField.classList.add('active');
+      else reasonField.classList.remove('active');
+    }
 
     const photoField = document.getElementById('field-stall-photos');
     if (photoField) photoField.hidden = !canCurrentUserUploadStallPhotos(record);
     if (stallPhotoMgr) stallPhotoMgr.setImages(P.getStallImages(record));
 
-    const reasonField = document.getElementById('field-reasonForSuspension');
-    if (reasonField) reasonField.classList.toggle('active', record.status === 'SUSPENDED');
+    const title = document.getElementById('form-modal-title');
+    if (title) title.textContent = `Edit Stall: ${record.name}`;
     const submitBtn = document.getElementById('submit-btn');
     if (submitBtn) submitBtn.innerHTML = `<i data-lucide="check"></i> Save Changes`;
     openStallModal();
   }
 
   /* ------------------------------------------------------------------
-     4. INITIALIZATION & EVENT WIRING
+     4. INITIALIZATION
      ------------------------------------------------------------------ */
-  function initializeStallsPage() {
-    if (!window.PUPILI) return;
-    P = window.PUPILI;
+  function initStallsPage() {
     P.initShell();
-    initLeafletMap();
 
-    const photoMount = document.getElementById('field-stall-photos');
+    // Initialize 10-photo uploader inside Add/Edit Stall modal
+    const photoMount = document.getElementById('stall-photo-manager-mount');
     if (photoMount && typeof P.createPhotoManager === 'function') {
       stallPhotoMgr = P.createPhotoManager(photoMount, { max: 10, label: 'Stall Pictures' });
       photoMount.hidden = !canCurrentUserUploadStallPhotos(null);
     }
 
-    // Check location query param (?location=...) or maxPrice (?maxPrice=...)
+    // Parse URL query params (from Dashboard / Categories / Account links)
     const params = new URLSearchParams(window.location.search);
-    const locParam = params.get('location');
-    const maxPriceParam = params.get('maxPrice');
-    const hiddenGemParam = params.get('hiddenGem');
-
-    if (locParam) {
-      const searchInput = document.getElementById('search-input');
-      if (searchInput) searchInput.value = locParam;
-      explorerState.query = locParam;
+    if (params.get('category')) {
+      explorerState.category = params.get('category');
+      const catSel = document.getElementById('filter-category');
+      if (catSel) catSel.value = explorerState.category;
     }
-    if (maxPriceParam) {
-      const maxPriceInput = document.getElementById('filter-max-price');
-      if (maxPriceInput) maxPriceInput.value = maxPriceParam;
-      explorerState.filters.maxPrice = maxPriceParam;
+    if (params.get('location')) {
+      explorerState.location = params.get('location');
+      const locSel = document.getElementById('filter-location');
+      if (locSel) locSel.value = explorerState.location;
     }
-    if (hiddenGemParam) {
-      explorerState.filters.hiddenGemOnly = true;
+    if (params.get('maxPrice')) {
+      explorerState.maxPrice = params.get('maxPrice');
+      const maxInp = document.getElementById('filter-max-price');
+      if (maxInp) maxInp.value = explorerState.maxPrice;
     }
-
-    if (window.location.hash === '#add-stall') {
+    if (params.get('q')) {
+      explorerState.query = params.get('q');
+      const qInp = document.getElementById('search-input');
+      if (qInp) qInp.value = explorerState.query;
+    }
+    if (params.get('openForm') === '1') {
       setTimeout(() => { resetForm(); openStallModal(); }, 100);
     }
 
-    // Suspension reason conditional toggle
-    const statusSelect = document.getElementById('status');
-    const reasonField = document.getElementById('field-reasonForSuspension');
-    if (statusSelect && reasonField) {
-      statusSelect.addEventListener('change', () => {
-        reasonField.classList.toggle('active', statusSelect.value === 'SUSPENDED');
+    // Initialize Google Campus Map & Render Stalls Explorer immediately
+    initCampusMap(P.state.records);
+    renderAll();
+
+    // Update map markers if user switches Light <-> Dark theme
+    const themeToggleBtn = document.getElementById('theme-toggle-btn');
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener('click', () => {
+        setTimeout(() => renderExplorer(), 60);
       });
     }
 
@@ -452,7 +436,6 @@
     }
     const closeBtn = document.getElementById('btn-close-stall-modal');
     if (closeBtn) closeBtn.addEventListener('click', closeStallModal);
-    
     const cancelBtn = document.getElementById('cancel-edit-btn');
     if (cancelBtn) {
       cancelBtn.addEventListener('click', () => {
@@ -460,15 +443,33 @@
         closeStallModal();
       });
     }
+    const modalOverlay = document.getElementById('stall-form-modal');
+    if (modalOverlay) {
+      modalOverlay.addEventListener('click', (e) => {
+        if (e.target === modalOverlay) closeStallModal();
+      });
+    }
 
-    // Stall Form Submission
+    const statusSelect = document.getElementById('status');
+    if (statusSelect) {
+      statusSelect.addEventListener('change', (e) => {
+        const reasonField = document.getElementById('field-reason');
+        if (reasonField) {
+          if (e.target.value === 'SUSPENDED') reasonField.classList.add('active');
+          else reasonField.classList.remove('active');
+        }
+      });
+    }
+
     const stallForm = document.getElementById('stall-form');
     if (stallForm && !stallForm.dataset.wired) {
       stallForm.dataset.wired = '1';
-      stallForm.addEventListener('submit', (e) => {
+      stallForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const editingId = document.getElementById('editing-id').value;
         const photoField = document.getElementById('field-stall-photos');
+        const submitBtn = document.getElementById('submit-btn');
+
         const data = {
           name: document.getElementById('name').value,
           category: document.getElementById('category').value,
@@ -485,22 +486,27 @@
           images: (stallPhotoMgr && photoField && !photoField.hidden) ? stallPhotoMgr.getImages() : undefined
         };
 
-        const res = editingId ? P.updateStall(Number(editingId), data) : P.createStall(data);
-        if (!res.ok) {
-          if (res.errors) showErrors(res.errors);
-          else P.showToast(res.reason || 'Action not permitted', 'alert-circle');
-          return;
-        }
+        P.setButtonLoading(submitBtn, true, editingId ? 'Updating...' : 'Saving...');
+        try {
+          const res = editingId ? P.updateStall(Number(editingId), data) : P.createStall(data);
+          if (!res.ok) {
+            if (res.errors) showErrors(res.errors);
+            else P.showToast(res.reason || 'Action not permitted', 'alert-circle');
+            return;
+          }
 
-        const banner = document.getElementById('success-banner');
-        if (banner) {
-          banner.textContent = `"${res.record.name}" was ${editingId ? 'updated' : 'created'} successfully.`;
-          banner.classList.add('visible');
+          const banner = document.getElementById('success-banner');
+          if (banner) {
+            banner.textContent = `"${res.record.name}" was ${editingId ? 'updated' : 'created'} successfully.`;
+            banner.classList.add('visible');
+          }
+          resetForm();
+          closeStallModal();
+          renderAll();
+          P.showToast(`"${res.record.name}" saved!`, 'check-circle');
+        } finally {
+          P.setButtonLoading(submitBtn, false);
         }
-        resetForm();
-        closeStallModal();
-        renderAll();
-        P.showToast(`"${res.record.name}" saved!`, 'check-circle');
       });
     }
 
@@ -530,17 +536,44 @@
         } else if (btn.dataset.action === 'status') {
           const select = document.querySelector(`select[data-status-select="${id}"]`);
           const to = select ? select.value : 'ACTIVE';
-          const res = P.changeStallStatus(id, to, { actionLabel: statusActionLabel(record.status, to) });
-          if (!res.ok) P.showToast('Rejected: ' + res.reason, 'alert-circle');
-          else { P.showToast(`Status changed to ${to}`, 'check-circle'); renderAll(); }
+          P.setButtonLoading(btn, true, 'Updating...');
+          try {
+            const res = P.changeStallStatus(id, to, { actionLabel: statusActionLabel(record.status, to) });
+            if (!res.ok) P.showToast('Rejected: ' + res.reason, 'alert-circle');
+            else { P.showToast(`Status changed to ${to}`, 'check-circle'); renderAll(); }
+          } finally {
+            P.setButtonLoading(btn, false);
+          }
         } else if (btn.dataset.action === 'archive') {
-          const res = P.changeStallStatus(id, 'ARCHIVED', { actionLabel: 'Archived' });
-          if (!res.ok) P.showToast('Rejected: ' + res.reason, 'alert-circle');
-          else { P.showToast(`"${record.name}" archived`, 'archive'); renderAll(); }
+          P.confirmDelete({
+            title: 'Archive Food Stall',
+            itemName: record.name,
+            message: `Are you sure you want to archive "${record.name}"? Archived stalls are moved to terminal archive status.`,
+            confirmLabel: 'Confirm Archive',
+            loadingLabel: 'Archiving...',
+            onConfirm: () => {
+              const res = P.changeStallStatus(id, 'ARCHIVED', { actionLabel: 'Archived' });
+              if (!res.ok) throw new Error(res.reason || 'Archive rejected');
+              P.showToast(`"${record.name}" archived`, 'archive');
+              renderAll();
+            }
+          });
         } else if (btn.dataset.action === 'delete') {
-          const res = P.deleteStall(id);
-          if (!res.ok) P.showToast('Rejected: ' + res.reason, 'alert-circle');
-          else { P.showToast(`"${record.name}" deleted`, 'trash-2'); renderAll(); }
+          P.confirmDelete({
+            title: 'Delete Food Stall',
+            itemName: record.name,
+            message: `Are you sure you want to permanently delete "${record.name}" and its directory listing? This action cannot be undone.`,
+            confirmLabel: 'Confirm Delete',
+            loadingLabel: 'Deleting...',
+            onConfirm: () => {
+              const res = P.deleteStall(id);
+              if (!res || !res.ok) {
+                throw new Error((res && res.reason) || 'Action not permitted.');
+              }
+              P.showToast(`"${record.name}" deleted`, 'trash-2');
+              renderAll();
+            }
+          });
         }
       });
     }
@@ -559,47 +592,43 @@
       });
     }
 
-    document.querySelectorAll('#stall-category-chips [data-cat-chip]').forEach(chip => {
-      chip.addEventListener('click', () => {
-        explorerState.filters.category = chip.dataset.catChip;
-        const fCat = document.getElementById('filter-category');
-        if (fCat) fCat.value = chip.dataset.catChip;
+    [
+      ['filter-category', 'category'],
+      ['filter-location', 'location'],
+      ['filter-status', 'status'],
+      ['sort-by', 'sortBy']
+    ].forEach(([elId, key]) => {
+      const el = document.getElementById(elId);
+      if (el) {
+        el.addEventListener('change', (e) => {
+          explorerState[key] = e.target.value;
+          explorerState.page = 1;
+          renderExplorer();
+        });
+      }
+    });
+
+    const maxPriceInput = document.getElementById('filter-max-price');
+    if (maxPriceInput) {
+      maxPriceInput.addEventListener('input', (e) => {
+        explorerState.maxPrice = e.target.value;
         explorerState.page = 1;
         renderExplorer();
       });
-    });
+    }
 
-    const bindEl = (id, evt, cb) => {
-      const el = document.getElementById(id);
-      if (el) el.addEventListener(evt, cb);
-    };
-
-    bindEl('filter-category', 'change', (e) => { explorerState.filters.category = e.target.value; explorerState.page = 1; renderExplorer(); });
-    bindEl('filter-location', 'change', (e) => { explorerState.filters.location = e.target.value; explorerState.page = 1; renderExplorer(); });
-    bindEl('filter-status', 'change', (e) => { explorerState.filters.status = e.target.value; explorerState.page = 1; renderExplorer(); });
-    bindEl('filter-min-price', 'input', (e) => { explorerState.filters.minPrice = e.target.value; explorerState.page = 1; renderExplorer(); });
-    bindEl('filter-max-price', 'input', (e) => { explorerState.filters.maxPrice = e.target.value; explorerState.page = 1; renderExplorer(); });
-    bindEl('sort-field', 'change', (e) => { explorerState.sort.field = e.target.value; renderExplorer(); });
-    bindEl('sort-dir', 'change', (e) => { explorerState.sort.dir = e.target.value; renderExplorer(); });
-    bindEl('page-size', 'change', (e) => { explorerState.pageSize = Number(e.target.value); explorerState.page = 1; renderExplorer(); });
-
-    const resetBtn = document.getElementById('btn-reset-explorer');
-    if (resetBtn) {
-      resetBtn.addEventListener('click', () => {
-        explorerState.query = '';
-        explorerState.filters = { category: '', location: '', status: '', minPrice: '', maxPrice: '', hiddenGemOnly: false, openNowOnly: false };
-        explorerState.sort = { field: 'name', dir: 'asc' };
-        explorerState.page = 1;
-        explorerState.pageSize = 5;
-        if (searchInput) searchInput.value = '';
-        if (document.getElementById('filter-category')) document.getElementById('filter-category').value = '';
-        if (document.getElementById('filter-location')) document.getElementById('filter-location').value = '';
-        if (document.getElementById('filter-status')) document.getElementById('filter-status').value = '';
-        if (document.getElementById('filter-min-price')) document.getElementById('filter-min-price').value = '';
-        if (document.getElementById('filter-max-price')) document.getElementById('filter-max-price').value = '';
-        if (document.getElementById('sort-field')) document.getElementById('sort-field').value = 'name';
-        if (document.getElementById('sort-dir')) document.getElementById('sort-dir').value = 'asc';
-        if (document.getElementById('page-size')) document.getElementById('page-size').value = '5';
+    const resetFiltersBtn = document.getElementById('btn-reset-filters');
+    if (resetFiltersBtn) {
+      resetFiltersBtn.addEventListener('click', () => {
+        explorerState = {
+          query: '', category: 'ALL', location: 'ALL', status: 'ALL', maxPrice: '', sortBy: 'name-asc', page: 1, pageSize: 6
+        };
+        document.getElementById('search-input').value = '';
+        document.getElementById('filter-category').value = 'ALL';
+        document.getElementById('filter-location').value = 'ALL';
+        document.getElementById('filter-status').value = 'ALL';
+        document.getElementById('filter-max-price').value = '';
+        document.getElementById('sort-by').value = 'name-asc';
         renderExplorer();
         P.showToast('Filters reset', 'rotate-ccw');
       });
@@ -607,13 +636,11 @@
 
     window.addEventListener('pupili:rolechange', renderAll);
     window.addEventListener('pupili:feedbacks-updated', renderAll);
-
-    renderAll();
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initializeStallsPage);
+    document.addEventListener('DOMContentLoaded', initStallsPage);
   } else {
-    initializeStallsPage();
+    initStallsPage();
   }
 })();
