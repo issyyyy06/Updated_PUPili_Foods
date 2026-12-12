@@ -1771,7 +1771,7 @@
       cancelBtn.focus();
     });
   }
-  
+
   function openPictureEditorModal({ type, id, onSaved }) {
     const isFood = type === 'food';
     const item = isFood
@@ -2859,7 +2859,9 @@
               <strong>${escapeHTML(rv.anon ? 'Anonymous PUPian' : rv.name)}</strong>
               <span style="color:#F59E0B;font-weight:700;">${'★'.repeat(Number(rv.overall) || 5)}${'☆'.repeat(5 - (Number(rv.overall) || 5))} (${Number(rv.overall).toFixed(1)})</span>
             </div>
-            ${rv.comment ? `<p style="margin:4px 0 6px;font-size:0.88rem;">${escapeHTML(rv.comment)}</p>` : `<p style="margin:4px 0 6px;font-size:0.82rem;font-style:italic;" class="muted">Submitted a star rating.</p>`}
+            ${rv.comment
+              ? `<p style="margin:4px 0 6px;font-size:0.88rem;">${escapeHTML(rv.comment)}</p>`
+              : `<p style="margin:4px 0 6px;font-size:0.82rem;font-style:italic;" class="muted">Submitted a star rating.</p>`}
             <small class="muted">${escapeHTML(rv.date || todayISO())}</small>
           </div>
         `).join('')
@@ -2894,7 +2896,7 @@
 
             <div style="margin-bottom:12px;">
               <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:6px;">Written Feedback (Optional)</label>
-              <textarea name="comment" rows="3" maxlength="600" placeholder="Share what you liked about ${escapeHTML(targetName)}..." style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border-3d);font-family:inherit;">${escapeHTML(initialComment)}</textarea>
+              <textarea name="comment" rows="3" maxlength="600" placeholder="Share what you liked about ${escapeHTML(targetName)}..." style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg-input);font-family:inherit;">${escapeHTML(initialComment)}</textarea>
             </div>
 
             <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;margin-bottom:14px;cursor:pointer;">
@@ -2964,7 +2966,7 @@
     return `
       <div class="detail-hero-media-col" data-detail-gallery>
         <div class="detail-hero-media">
-          <img src="${escapeHTML(gallery[0])}" alt="${escapeHTML(altText)}" class="card-img-zoom" data-gallery-main />
+          <img src="${escapeHTML(gallery[0])}" alt="${escapeHTML(altText)}" data-gallery-main />
           ${hasMulti ? `
             <button type="button" class="detail-gallery-arrow prev" data-gallery-prev aria-label="Previous picture">&lsaquo;</button>
             <button type="button" class="detail-gallery-arrow next" data-gallery-next aria-label="Next picture">&rsaquo;</button>
@@ -3027,7 +3029,7 @@
       ? `<div class="detail-food-grid">${stallFoods.map(foodCardHTML).join('')}</div>`
       : `
         <div class="pupili-3d-card" style="padding:32px;text-align:center;">
-          <i data-lucide="utensils-crossed" style="width:36px;height:36px;color:#800000;margin-bottom:8px;"></i>
+          <i data-lucide="utensils-crossed" style="width:36px;height:36px;color:var(--maroon);margin-bottom:8px;"></i>
           <h4 style="margin:0 0 6px;font-size:1.1rem;">No Food Items Registered Yet</h4>
           <p class="muted" style="margin:0 0 14px;">This campus stall does not have individual dishes listed yet. Know a great meal here?</p>
           <a href="suggestions.html" class="btn btn-primary"><i data-lucide="plus-circle"></i> Suggest a Dish for ${escapeHTML(stall.name)}</a>
@@ -3119,6 +3121,137 @@
       url.searchParams.set('stall', String(stall.id));
       url.searchParams.delete('food');
       window.history.pushState({ stallId: stall.id }, '', url.toString());
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    refreshIcons();
+  }
+
+  function openFoodDetails(foodId, pushUrl = true) {
+    const food = getFoods().find(f => String(f.id) === String(foodId));
+    if (!food) {
+      showToast('Food item not found.', 'alert-circle');
+      return;
+    }
+    const stall = state.records.find(s => Number(s.id) === Number(food.stallId)) || state.records[0];
+
+    const host = document.getElementById('pupili-detail-view-host');
+    if (!host || host.hidden) savedMainScrollY = window.scrollY;
+
+    const targetHost = toggleMainChildrenForDetail(true);
+    if (!targetHost) return;
+
+    const foodRating = getFoodRatingSummary(food.id);
+    const stallRating = stall ? getStallRatingSummary(stall.id) : { avg: 0, count: 0, reviews: [] };
+    const isAvailable = food.available !== false && (!stall || stall.status === 'ACTIVE');
+    const fav = isFavFood(food.id);
+    const foodImgs = getFoodImages(food);
+    const stallImgs = stall ? getStallImages(stall) : [];
+    const stallThumb = stallImgs[0] || (stall ? PLACEHOLDER_IMG(`stall-${stall.id}-${stall.name}`, 240, 240) : PLACEHOLDER_IMG('stall'));
+    const canEditPics = canManagePictures('food', food.id);
+
+    targetHost.innerHTML = `
+      <div class="pupili-detail-view">
+        <div class="detail-nav-bar">
+          ${stall ? `
+            <button type="button" class="detail-back-btn" data-open-stall="${escapeHTML(stall.id)}">
+              <i data-lucide="arrow-left"></i>
+              <span>Back to ${escapeHTML(stall.name)}</span>
+            </button>
+          ` : `
+            <button type="button" class="detail-back-btn" data-close-detail>
+              <i data-lucide="arrow-left"></i>
+              <span>Back</span>
+            </button>
+          `}
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${canEditPics ? `
+              <button type="button" class="btn btn-secondary" data-edit-pictures-type="food" data-edit-pictures-id="${escapeHTML(food.id)}">
+                <i data-lucide="images"></i> Edit Photos (${foodImgs.length}/10)
+              </button>
+            ` : ''}
+            <button type="button" class="btn btn-secondary" data-fav-food="${escapeHTML(food.id)}">
+              <i data-lucide="heart"></i> ${fav ? 'Saved in Favorites' : 'Favorite Dish'}
+            </button>
+            <a href="#rate-section-food-${escapeHTML(food.id)}" class="btn btn-primary">
+              <i data-lucide="star"></i> Rate This Food
+            </a>
+          </div>
+        </div>
+
+        <section class="detail-hero-card">
+          ${buildDetailMediaGalleryHTML(foodImgs, food.name, food.name)}
+          <div class="detail-hero-body">
+            <div>
+              <div class="detail-badge-row" style="margin-bottom:10px;">
+                <span class="detail-pill">${escapeHTML(food.category)}</span>
+                <span class="detail-pill ${isAvailable ? 'available' : ''}">${isAvailable ? 'Available Today' : 'Currently Unavailable'}</span>
+              </div>
+              <h1 class="detail-title">${escapeHTML(food.name)}</h1>
+              <div style="margin:8px 0 12px;" class="detail-price-highlight">₱${Number(food.price).toFixed(2)}</div>
+              <p style="margin:0;line-height:1.65;">${escapeHTML(food.description)}</p>
+            </div>
+
+            <div class="detail-info-grid">
+              <div class="detail-info-item">
+                <small>Food Rating</small>
+                <strong style="color:#F59E0B;">★ ${foodRating.count ? foodRating.avg.toFixed(1) : 'New'} (${foodRating.count} ${foodRating.count === 1 ? 'rating' : 'ratings'})</strong>
+                <span class="muted" style="font-size:0.8rem;">Dish-Specific Score</span>
+              </div>
+              <div class="detail-info-item">
+                <small>Prepared By Stall</small>
+                <strong>${escapeHTML(stall ? stall.name : 'Campus Stall')}</strong>
+                <span class="muted" style="font-size:0.8rem;">${escapeHTML(stall ? stall.location : '')}</span>
+              </div>
+              <div class="detail-info-item">
+                <small>Parent Stall Rating</small>
+                <strong style="color:#F59E0B;">★ ${stallRating.count ? stallRating.avg.toFixed(1) : 'New'} (${stallRating.count})</strong>
+                <span class="muted" style="font-size:0.8rem;">Overall Stall Score</span>
+              </div>
+              <div class="detail-info-item">
+                <small>Availability &amp; Hours</small>
+                <strong>${isAvailable ? 'In Stock / Ready' : 'Sold Out'}</strong>
+                <span class="muted" style="font-size:0.8rem;">${escapeHTML(stall ? `${stall.openTime} – ${stall.closeTime}` : 'Daily')}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        ${stall ? `
+          <section class="connected-stall-card" aria-label="Parent Stall Information">
+            <div class="connected-stall-left">
+              <img src="${stallThumb}" alt="${escapeHTML(stall.name)}" class="connected-stall-thumb" />
+              <div>
+                <span class="detail-pill" style="margin-bottom:6px;">Parent Stall Information</span>
+                <h3 style="margin:0 0 4px;font-size:1.2rem;">${escapeHTML(stall.name)}</h3>
+                <p class="muted" style="margin:0;font-size:0.86rem;">
+                  ${escapeHTML(stall.category)} · ${escapeHTML(stall.location)} ·
+                  <strong style="color:#F59E0B;">★ ${stallRating.count ? stallRating.avg.toFixed(1) : 'New'} (${stallRating.count} stall ratings)</strong>
+                </p>
+                <small class="muted">${escapeHTML(stall.landmarkDirections || '')}</small>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" data-open-stall="${escapeHTML(stall.id)}">
+                <i data-lucide="store"></i> View Stall &amp; Full Menu
+              </button>
+              <button type="button" class="btn btn-secondary" data-open-streetview="${escapeHTML(stall.id)}">
+                <i data-lucide="eye"></i> Street View
+              </button>
+            </div>
+          </section>
+        ` : ''}
+
+        ${buildRatingWidgetHTML('food', food.id, food.name, foodRating)}
+      </div>
+    `;
+
+    wireDetailMediaGallery(targetHost, foodImgs);
+    wireDetailRatingForm(targetHost);
+    if (pushUrl && window.history && window.history.pushState) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('food', String(food.id));
+      url.searchParams.delete('stall');
+      window.history.pushState({ foodId: food.id }, '', url.toString());
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
     refreshIcons();
