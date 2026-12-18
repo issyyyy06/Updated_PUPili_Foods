@@ -3447,12 +3447,30 @@
       });
 
       if (canDrag) {
-        marker.addListener('dragend', (event) => {
+        marker.addListener('dragend', async (event) => {
           const nextLat = Number(event.latLng.lat().toFixed(7));
           const nextLng = Number(event.latLng.lng().toFixed(7));
-          const res = updateStall(stall.id, { ...stall, latitude: nextLat, longitude: nextLng });
-          if (res && res.ok && typeof showToast === 'function') {
-            showToast(`Updated pin location for "${stall.name}" (${nextLat}, ${nextLng})`, 'success');
+          stall.lat = nextLat;
+          stall.lng = nextLng;
+          updateStall(stall.id, { ...stall, lat: nextLat, lng: nextLng, latitude: nextLat, longitude: nextLng });
+          try {
+            const resp = await fetch('/api/stalls', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'same-origin',
+              body: JSON.stringify({
+                action: 'update_location',
+                id: stall.id,
+                latitude: nextLat,
+                longitude: nextLng
+              })
+            });
+            const data = await resp.json().catch(() => ({}));
+            if (resp.ok && data.ok && typeof showToast === 'function') {
+              showToast(`Saved pin location for "${stall.name}" (${nextLat}, ${nextLng})`, 'success');
+            }
+          } catch (err) {
+            console.warn('Failed to persist pin location to SQL:', err);
           }
         });
       }

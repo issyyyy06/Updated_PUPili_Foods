@@ -242,6 +242,22 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
 
+    if (action === 'update_location') {
+      const id = Number(body.id || 0);
+      const lat = Number(body.latitude);
+      const lng = Number(body.longitude);
+      if (!id || !Number.isFinite(lat) || !Number.isFinite(lng)) {
+        return res.status(400).json({ ok: false, reason: 'Invalid stall id or coordinates.' });
+      }
+      await db.query('UPDATE stalls SET latitude = $1, longitude = $2, updated_at = NOW() WHERE id = $3', [
+        lat,
+        lng,
+        id
+      ]);
+      await writeAudit(actor, 'UPDATE', id, `Updated map pin location for stall #${id} (${lat}, ${lng}).`);
+      return res.status(200).json({ ok: true, latitude: lat, longitude: lng });
+    }
+
     if (action === 'delete') {
       const id = Number(body.id || 0);
       await db.query('DELETE FROM stalls WHERE id = $1', [id]);
