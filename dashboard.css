@@ -2385,9 +2385,9 @@ html[data-theme="dark"] .sidebar {
 .logo-mark {
   width: 42px;
   height: 42px;
-  background: #ffffff;
-  border: 1.5px solid #d98a26;
-  color: #800000;
+  background: linear-gradient(135deg, #800000 0%, #5e1622 100%);
+  border: none;
+  color: #ffffff;
   border-radius: 11px;
   display: inline-flex;
   align-items: center;
