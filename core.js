@@ -3436,13 +3436,26 @@
         anchor: new google.maps.Point(12, 22)
       };
 
+      const canDrag = canEditRecord(state.preferences.role, state.preferences.userId, stall);
       const marker = new google.maps.Marker({
         position,
         map: gmapInstance,
-        title: `${stall.name} (${stall.location})`,
+        title: canDrag ? `${stall.name} (${stall.location}) — Drag to move pin` : `${stall.name} (${stall.location})`,
         icon: svgMarker,
+        draggable: canDrag,
         animation: google.maps.Animation.DROP
       });
+
+      if (canDrag) {
+        marker.addListener('dragend', (event) => {
+          const nextLat = Number(event.latLng.lat().toFixed(7));
+          const nextLng = Number(event.latLng.lng().toFixed(7));
+          const res = updateStall(stall.id, { ...stall, latitude: nextLat, longitude: nextLng });
+          if (res && res.ok && typeof showToast === 'function') {
+            showToast(`Updated pin location for "${stall.name}" (${nextLat}, ${nextLng})`, 'success');
+          }
+        });
+      }
 
       marker.addListener('click', () => {
         const html = `
