@@ -3454,12 +3454,11 @@
           stall.lng = nextLng;
           updateStall(stall.id, { ...stall, lat: nextLat, lng: nextLng, latitude: nextLat, longitude: nextLng });
           try {
-            const resp = await fetch('/api/stalls', {
+            const resp = await fetch(getApiUrl('stalls_api.php?action=update_location'), {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               credentials: 'same-origin',
               body: JSON.stringify({
-                action: 'update_location',
                 id: stall.id,
                 latitude: nextLat,
                 longitude: nextLng
